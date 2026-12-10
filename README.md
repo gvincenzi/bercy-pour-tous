@@ -16,7 +16,7 @@
 
 ---
 
-Conçu sans serveur backend ni base de données, le projet interroge directement les **API Open Data de Bercy** (`data.economie.gouv.fr`) avec agrégation côté serveur et mise en cache dans le `localStorage` du navigateur.
+Conçu sans serveur backend ni base de données, le projet interroge directement les **API Open Data de Bercy** (`data.economie.gouv.fr`) sans serveur backend ni base de données, le projet interroge directement les API Open Data de Bercy (data.economie.gouv.fr) avec agrégation à chaud et mise en cache dans le localStorage du navigateur.
 
 ## ✨ Fonctionnalités principales
 

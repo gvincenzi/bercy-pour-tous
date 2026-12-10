@@ -417,7 +417,6 @@
 .budget-row {
   grid-template-columns: 28px minmax(145px, 205px) 1fr minmax(92px, auto);
   display: grid;
-  grid-template-columns: 28px minmax(145px, 205px) 1fr 84px;
   align-items: center;
   gap: 0.65rem;
   padding: 0.42rem 0.75rem;

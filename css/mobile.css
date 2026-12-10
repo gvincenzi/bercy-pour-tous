@@ -14,6 +14,10 @@
     padding-top: env(safe-area-inset-top);
   }
 
+  #card-recettes {
+    scroll-margin-top: calc(4.3rem + env(safe-area-inset-top));
+  }
+
    /* 1. Masque le menu desktop, le titre et le badge, mais garde le sélecteur de date */
   .ticker-wrap,
   .anchor-links,
