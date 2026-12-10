@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070913" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bercy Pour Tous" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Bercy Pour Tous — Observatoire du budget de l'État" />
+  <meta property="og:description" content="Explorez en direct où va l'argent public et d'où viennent les recettes de l'État français grâce aux données ouvertes de Bercy. Projet citoyen, gratuit et open source." />
+  <meta property="og:url" content="https://gvincenzi.github.io/bercy-pour-tous/" />
+  <title>Bercy Pour Tous — Observatoire du budget de l'État</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/hero-balance.css" />
+  <link rel="stylesheet" href="./css/mirror.css" />
+  <link rel="stylesheet" href="./css/drawer.css" />
+  <link rel="stylesheet" href="./css/mobile.css" />
+</head>
+<body>
+  <div class="aurora-bg">
+    <div class="aurora-blob blob-bleu"></div>
+    <div class="aurora-blob blob-rouge"></div>
+    <div class="aurora-blob blob-blanc"></div>
+  </div>
+
+  <!-- Topbar Sticky -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#equilibre" class="brand">
+        <img src="./icon.svg" alt="Bercy Pour Tous" width="34" height="34" style="border-radius:8px;" />
+        <span class="brand-name">Bercy Pour Tous</span>
+      </a>
+
+      <nav class="anchor-links">
+        <a href="#equilibre">Vue d'ensemble</a>
+        <a href="#miroir">Dépenses & Recettes</a>
+        <button class="nav-drawer-btn" data-drawer="lexique">Lexique</button>
+        <button class="nav-drawer-btn" data-drawer="api">Sources Open Data</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="action-btn" id="refresh-btn" title="Vider le cache et recharger">↻ <span class="btn-label">Sync</span></button>
+        <button class="action-btn" id="theme-btn" title="Changer de thème">☀️ <span class="btn-label">Clair</span></button>
+        <button class="action-btn" data-drawer="about" title="À propos, sources & licence">ⓘ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- 0. HERO : ÉQUILIBRE DE L'ÉTAT -->
+    <section id="equilibre" class="countdown-hero glass-card">
+      <div class="cd-hero-left">
+        <div class="cd-live-tag">
+          <span class="pulse-dot" style="background:#3b82f6"></span>
+          Budget de l'État • Open Data en direct
+        </div>
+        <h1 class="cd-hero-title">Où va l'argent public ?</h1>
+        <div class="cd-dates-row" id="hero-subtitle">
+          <span>Périmètre des dépenses de l'État (hors Sécu &amp; collectivités)</span>
+        </div>
+        <div class="rule-1000-bar" id="rule-1000-bar">
+          Chargement de la règle des 1 000 €...
+        </div>
+      </div>
+
+      <div class="cd-grid" id="hero-kpi-grid">
+        <div class="cd-unit">
+          <span class="cd-num" id="kpi-depenses">---</span>
+          <span class="cd-label">Dépenses</span>
+        </div>
+        <div class="cd-unit">
+          <span class="cd-num" id="kpi-recettes" style="color:#4ade80;">---</span>
+          <span class="cd-label" id="kpi-recettes-label">Recettes</span>
+        </div>
+        <div class="cd-unit cd-unit-secs">
+          <span class="cd-num" id="kpi-solde">---</span>
+          <span class="cd-label">À emprunter</span>
+        </div>
+      </div>
+
+      <!-- Version Mobile Compacte -->
+      <div class="cd-compact-mobile">
+        <span id="hero-mobile-text">Budget de l'État</span>
+        <span class="cd-badge-mobile" id="hero-mobile-badge">--- Md€</span>
+      </div>
+    </section>
+
+    <!-- 1. CONTRÔLES & MIROIR DÉPENSES / RECETTES -->
+    <section id="miroir" class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Miroir Budgétaire • Agrégation à chaud</div>
+          <h2 class="section-title">Missions de l'État &amp; Recettes fiscales</h2>
+        </div>
+
+        <div class="section-head-actions">
+          <div class="segmented-control" id="year-selector" role="group" aria-label="Millésime"></div>
+
+          <div class="segmented-control" role="group" aria-label="Unité">
+            <button class="seg-btn active" data-unit="mde">En Md€</button>
+            <button class="seg-btn" data-unit="per1000">Pour 1 000 €</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="budget-container">
+        <div class="skeleton" style="height:440px"></div>
+      </div>
+    </section>
+
+    <!-- 2. PIED DE PAGE : PARTAGE & ÉCOSYSTÈME -->
+    <footer class="share-footer">
+      <span class="share-tagline">Observatoire citoyen, sans base de données &amp; open source (MIT)</span>
+
+      <div class="share-wrap">
+        <button type="button" class="share-pill-btn" id="share-trigger-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span>Partager Bercy Pour Tous</span>
+        </button>
+
+        <div class="share-popover" id="share-popover" aria-hidden="true">
+          <button type="button" class="share-menu-item" id="share-copy-btn">
+            <span>🔗</span> <span id="share-copy-label">Copier le lien</span>
+          </button>
+          <a class="share-menu-item" id="share-x" target="_blank" rel="noopener">
+            <span>𝕏</span> <span>Partager sur X</span>
+          </a>
+          <a class="share-menu-item" id="share-linkedin" target="_blank" rel="noopener">
+            <span>in</span> <span>Partager sur LinkedIn</span>
+          </a>
+          <a class="share-menu-item" id="share-whatsapp" target="_blank" rel="noopener">
+            <span>💬</span> <span>Envoyer sur WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      <a href="https://gvincenzi.github.io/elysee-2027/" target="_blank" rel="noopener" class="share-pill-btn" style="text-decoration:none;">
+        <span>🇫🇷 Élysée 2027 ↗</span>
+      </a>
+    </footer>
+  </main>
+
+  <!-- Barre de navigation mobile -->
+  <nav class="mobile-bottom-nav" aria-label="Navigation mobile">
+    <a href="#equilibre" class="mobile-tab-btn active" id="mobile-home-btn">
+      <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <span>Budget</span>
+    </a>
+    <a href="#card-recettes" class="mobile-tab-btn">
+      <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a3.5 3.5 0 1 0 0 6"/><path d="M8 11h5"/><path d="M8 13h5"/></svg>
+      <span>Recettes</span>
+    </a>
+    <button class="mobile-tab-btn" data-drawer="lexique">
+      <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Lexique</span>
+    </button>
+    <button class="mobile-tab-btn" data-drawer="about">
+      <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>À propos</span>
+    </button>
+  </nav>
+
+  <!-- Drawer Latéral -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="kicker" id="drawer-kicker">Détail</div>
+        <h2 class="drawer-title" id="drawer-title">Titre</h2>
+      </div>
+      <button class="drawer-close" id="drawer-close" aria-label="Fermer">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

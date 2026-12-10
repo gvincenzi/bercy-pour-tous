@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="squircle">
+      <rect width="512" height="512" rx="112" />
+    </clipPath>
+    <radialGradient id="glow-blue" cx="0.18" cy="0.18" r="0.65">
+      <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#070913" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-red" cx="0.85" cy="0.85" r="0.6">
+      <stop offset="0%" stop-color="#e1000f" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#070913" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#squircle)">
+    <rect width="512" height="512" fill="#070913" />
+    <rect width="512" height="512" fill="url(#glow-blue)" />
+    <rect width="512" height="512" fill="url(#glow-red)" />
+  </g>
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4" />
+  <!-- Barres horizontales miroir Recettes / Dépenses -->
+  <rect x="108" y="132" width="136" height="44" rx="12" fill="#3b82f6" />
+  <rect x="268" y="132" width="136" height="44" rx="12" fill="#f8fafc" />
+  <rect x="108" y="198" width="102" height="44" rx="12" fill="#60a5fa" />
+  <rect x="268" y="198" width="136" height="44" rx="12" fill="#94a3b8" />
+  <rect x="108" y="264" width="136" height="44" rx="12" fill="#f43f5e" opacity="0.88" />
+  <rect x="268" y="264" width="110" height="44" rx="12" fill="#cbd5e1" />
+  <text x="256" y="405" text-anchor="middle" fill="#F8FAFC"
+        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+        font-size="68" font-weight="800" letter-spacing="6">BERCY</text>
+</svg>

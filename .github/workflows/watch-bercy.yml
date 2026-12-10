@@ -1,0 +1,71 @@
+name: Veille Open Data Bercy
+
+on:
+  schedule:
+    - cron: '0 8 * * 1' # Tous les lundis à 8h UTC
+  workflow_dispatch:    # Permet aussi de le lancer manuellement depuis l'onglet Actions
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check-bercy-datasets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Vérifier les nouveaux millésimes sur data.economie.gouv.fr
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const configContent = fs.readFileSync('js/config.js', 'utf8');
+
+            const queryUrl = 'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets?where=search(dataset_id,%20%22budget-vert%22)%20OR%20search(dataset_id,%20%22recettes-du-budget-general%22)&order_by=modified%20desc&limit=10';
+            const res = await fetch(queryUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            const latestIds = (data.results || []).map(d => ({
+              id: d.dataset_id,
+              modified: d.metas?.default?.modified?.slice(0, 10) || ''
+            }));
+
+            // Détecter les datasets récents absents de js/config.js (ex: plf-2027-...)
+            const candidates = latestIds.filter(d =>
+              !configContent.includes(d.id) && /(202[6-9]|26|27|28|29)/.test(d.id)
+            );
+
+            if (candidates.length === 0) {
+              console.log('Aucun nouveau millésime détecté.');
+              return;
+            }
+
+            // Éviter les doublons d'issues ouvertes
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open'
+            });
+
+            for (const item of candidates) {
+              const title = `🆕 Nouveau dataset Bercy détecté : ${item.id}`;
+              if (openIssues.some(i => i.title === title)) continue;
+
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body: [
+                  `Un nouveau jeu de données budgétaire a été publié sur **data.economie.gouv.fr** :`,
+                  `- **ID :** \`${item.id}\``,
+                  `- **Dernière modification :** ${item.modified}`,
+                  `- **Lien :** https://data.economie.gouv.fr/explore/dataset/${item.id}/`,
+                  ``,
+                  `👉 Vérifiez les colonnes et mettez à jour \`js/config.js\` si nécessaire.`
+                ].join('\n'),
+                labels: ['open-data']
+              });
+            }

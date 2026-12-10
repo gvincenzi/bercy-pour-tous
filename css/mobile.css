@@ -1,0 +1,320 @@
+/* css/mobile.css */
+@media (max-width: 1024px) {
+  .polls-stack { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  /* Topbar fixe sur mobile (évite le saut de position: sticky sur iOS) */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 120;
+    padding-top: env(safe-area-inset-top);
+  }
+
+   /* 1. Masque le menu desktop, le titre et le badge, mais garde le sélecteur de date */
+  .ticker-wrap,
+  .anchor-links,
+  .section-head > div:first-child,
+  .latest-poll-badge {
+    display: none !important;
+  }
+
+  .section-head {
+    display: flex;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-head-actions {
+    width: 100%;
+  }
+
+  .history-control {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+  }
+
+    /* 2. Topbar minimaliste façon App (toujours sur 1 ligne) */
+  .topbar-inner {
+    padding: 0.65rem 1rem;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .brand {
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .brand-name {
+    font-size: 1.1rem;
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    flex-shrink: 0;
+  }
+
+  .action-btn .btn-label {
+    display: none !important;
+  }
+
+  .action-btn {
+    padding: 0.42rem 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  /* 3. Conteneur avec espace pour la topbar fixe en haut et la tab bar en bas */
+  .page-container {
+    padding: calc(4.3rem + env(safe-area-inset-top)) 0.9rem calc(5.2rem + env(safe-area-inset-bottom));
+    gap: 1rem;
+  }
+
+  /* 4. Countdown compact sur 1 ligne */
+  .countdown-hero {
+    padding: 0.7rem 1rem;
+    border-radius: 14px;
+    gap: 0.5rem;
+  }
+
+  .cd-hero-left,
+  .cd-grid {
+    display: none;
+  }
+
+  .cd-compact-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .cd-badge-mobile {
+    background: var(--bleu);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+  }
+
+  /* 5. Sondages compacts avec portraits + flèches carrousel */
+  .polls-stack,
+  .polls-right-col {
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .poll-hero-card {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .poll-carousel-head {
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.85rem;
+    gap: 0.65rem;
+  }
+
+  .poll-tour-badge { display: none; }
+  .poll-tour-title { font-size: 1.15rem; }
+  .poll-subtitle { font-size: 0.76rem; }
+
+  .carousel-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .carousel-btn { width: 32px; height: 32px; font-size: 0.95rem; }
+  .carousel-play-btn { height: 32px; padding: 0 0.75rem; font-size: 0.72rem; }
+
+  .top5-list { gap: 0.55rem; }
+
+  .rank-row {
+    grid-template-columns: 24px 38px minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding: 0.55rem 0.6rem;
+  }
+
+  .rank-num { width: 26px; height: 26px; font-size: 0.75rem; border-radius: 7px; }
+  .cand-avatar { width: 40px; height: 40px; font-size: 0.8rem; }
+  .cand-tag { font-size: 0.62rem; }
+  .rank-row .poll-track { grid-column: span 4; order: 5; height: 8px; }
+
+  .cand-name {
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .poll-pct {
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+
+  /* 6. 2nd Tour : Barre bicolore Duel VS sur mobile */
+  #card-t2 .top5-list { display: none; }
+
+  .duel-mobile-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .duel-names-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .duel-cand-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: rgba(255,255,255,0.05);
+    padding: 0.35rem 0.55rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .duel-cand-pill span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .duel-cand-pill img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top center;
+    flex-shrink: 0;
+  }
+
+  .duel-vs {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .duel-split-bar {
+    display: flex;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: #fff;
+  }
+
+  .duel-split-left,
+  .duel-split-right {
+    display: flex;
+    align-items: center;
+    padding: 0 0.75rem;
+    transition: width 0.6s ease;
+  }
+
+  .duel-split-right { justify-content: flex-end; }
+
+  .section-head-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .segmented-control {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .seg-btn {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.72rem;
+  }
+
+  /* 7. Masque la carte Focus inline (sur mobile le détail s'ouvre en Drawer au clic) */
+  #budget-container #budget-focus-card {
+    display: none;
+  }
+
+  /* 8. Barre de navigation fixe en bas (Tab Bar) */
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 120;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--bg-elevated);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border-strong);
+    padding: 0.45rem 0.25rem calc(0.45rem + env(safe-area-inset-bottom));
+  }
+
+  .mobile-tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    font-family: var(--font-sans);
+    font-size: 0.67rem;
+    font-weight: 600;
+    padding: 0.25rem 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .mobile-tab-btn .tab-ico {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
+  .mobile-tab-btn.active { color: #60a5fa; }
+  [data-theme="light"] .mobile-tab-btn.active { color: var(--bleu); }
+
+  /* 9. Drawer plein écran / compact sur mobile */
+  .drawer { max-width: 100%; }
+  .drawer-header { padding: calc(1.1rem + env(safe-area-inset-top)) 1.1rem 1.1rem; }
+  .drawer-body { padding: 1.1rem; }
+  .drawer-body .news-bento,
+  .drawer-body .grid-2 { grid-template-columns: 1fr; }
+  .drawer-body .news-card.hero-article { grid-column: span 1; grid-template-columns: 1fr; }
+  .focus-stats-grid { grid-template-columns: 1fr; }
+}
+
+/* Spazio di sicurezza per iOS quando l'app è aperta dalla Home Screen (PWA) */
+@media (display-mode: standalone) and (max-width: 768px) {
+  .topbar {
+    padding-top: max(env(safe-area-inset-top), 62px);
+  }
+
+  .page-container {
+    padding-top: calc(4.3rem + max(env(safe-area-inset-top), 62px));
+  }
+
+  .drawer-header {
+    padding-top: calc(max(env(safe-area-inset-top), 62px) + 0.85rem);
+  }
+}
