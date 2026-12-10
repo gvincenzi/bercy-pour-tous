@@ -31,9 +31,7 @@
   transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.drawer.open {
-  right: 0;
-}
+.drawer.open { right: 0; }
 
 .drawer-header {
   padding: 1.4rem 1.75rem;
@@ -45,7 +43,12 @@
   flex-shrink: 0;
 }
 
-.drawer-title { font-family: var(--font-serif); font-size: 1.65rem; font-weight: 700; line-height: 1.15; }
+.drawer-title {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
 
 .drawer-close {
   position: relative;
@@ -67,14 +70,18 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Estende l'area cliccabile di 12px intorno alla X */
+/* Étend la zone cliquable autour de la croix */
 .drawer-close::after {
   content: "";
   position: absolute;
   inset: -12px;
 }
 
-.drawer-close:hover { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+.drawer-close:hover {
+  background: var(--rouge);
+  border-color: var(--rouge);
+  color: #fff;
+}
 
 .drawer-body {
   padding: 1.5rem 1.75rem 3rem;
@@ -83,188 +90,6 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-/* Actualités */
-.news-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-
-.search-box { position: relative; flex: 1; min-width: 200px; }
-
-.search-box input {
-  width: 100%;
-  padding: 0.58rem 1rem 0.58rem 2.3rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  outline: none;
-}
-
-.search-box input:focus { border-color: var(--bleu); }
-
-.search-box span { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); opacity: 0.6; }
-
-.filter-pill-btn {
-  padding: 0.55rem 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.filter-pill-btn.active { background: var(--bleu); border-color: var(--bleu); color: #fff; }
-
-.drawer-body .news-bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.15rem; }
-.news-card { overflow: hidden; display: flex; flex-direction: column; }
-.drawer-body .news-card.hero-article { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; }
-
-.news-img-wrap { position: relative; height: 170px; overflow: hidden; background: rgba(255,255,255,0.04); }
-.hero-article .news-img-wrap { height: 100%; min-height: 240px; }
-.news-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-
-.media-pill {
-  position: absolute;
-  top: 0.8rem; left: 0.8rem;
-  background: rgba(7, 9, 19, 0.78);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-}
-
-.news-body { padding: 1.15rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
-.news-meta { display: flex; justify-content: space-between; font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted); }
-.tag-une { color: #f87171; font-family: var(--font-sans); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-.news-card h3 { font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.32; }
-.hero-article h3 { font-size: 1.32rem; }
-.news-card h3 a { color: var(--text); text-decoration: none; }
-.news-card h3 a:hover { color: #60a5fa; }
-
-.news-footer {
-  margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.fav-btn {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-muted);
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.fav-btn:hover, .fav-btn.saved { background: var(--bleu); border-color: var(--bleu); color: #fff; }
-
-/* Parrainages & Agenda */
-.drawer-body .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.15rem; }
-.parrainage-card { padding: 1.3rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-
-.ring-wrap { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
-.ring-wrap svg { transform: rotate(-90deg); width: 76px; height: 76px; }
-.ring-bg { fill: none; stroke: var(--border); stroke-width: 6; }
-.ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; }
-.ring-val { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; }
-
-.agenda-card { padding: 1.3rem; display: flex; flex-direction: column; gap: 0.55rem; }
-.agenda-date { font-family: var(--font-mono); font-size: 0.78rem; color: #60a5fa; font-weight: 700; }
-
-.ics-btn {
-  align-self: flex-start;
-  margin-top: 0.4rem;
-  padding: 0.45rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: transparent;
-  color: var(--text);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ics-btn:hover { background: var(--bleu); border-color: var(--bleu); color: #fff; }
-
-/* Kiosque Presse & Médias */
-.kiosque-section-title {
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--text-muted);
-  margin-bottom: 0.65rem;
-}
-
-.kiosque-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.85rem;
-}
-
-.kiosque-card {
-  padding: 1rem 1.15rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  text-decoration: none;
-  color: var(--text);
-}
-
-.kiosque-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--bleu);
-}
-
-.kiosque-name {
-  font-weight: 700;
-  font-size: 0.98rem;
-}
-
-.kiosque-desc {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-  margin-top: 0.15rem;
-}
-
-.kiosque-arrow {
-  font-size: 1rem;
-  color: #60a5fa;
-  font-weight: 700;
-}
-
-@media (max-width: 640px) {
-  .kiosque-grid { grid-template-columns: 1fr; }
-}
-
-.kiosque-left {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  min-width: 0;
-}
-
-.kiosque-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #ffffff;
-  padding: 5px;
-  object-fit: contain;
-  flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 /* Évite la répétition du titre et du badge quand le Focus s'ouvre dans le Drawer mobile */

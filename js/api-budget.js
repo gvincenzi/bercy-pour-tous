@@ -234,7 +234,7 @@ export async function fetchMissionDetail(missionName) {
   if (cached) return cached;
 
   const m = await getDepensesMapping();
-  const safeMission = missionName.replace(/'/g, "\\'");
+  const safeMission = missionName.replace(/'/g, "''");
   const parts = [`${m.mission.name} = '${safeMission}'`];
   if (m.typeDepense) parts.push(`${m.typeDepense.name} = 'Crédits budgétaires'`);
 

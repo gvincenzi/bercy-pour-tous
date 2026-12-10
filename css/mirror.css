@@ -1,4 +1,4 @@
-/* css/polls.css */
+/* css/mirror.css */
 .polls-stack {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -35,7 +35,9 @@
 }
 
 .poll-tour-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
   font-size: 0.7rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -49,6 +51,25 @@
 }
 
 [data-theme="light"] .poll-tour-badge { color: var(--bleu); }
+
+.badge-recette {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="light"] .badge-recette {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.badge-depense {
+  background: var(--bleu-glow);
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+[data-theme="light"] .badge-depense { color: var(--bleu); }
 
 .poll-tour-title {
   font-family: var(--font-serif);
@@ -69,116 +90,11 @@
 
 .poll-subtitle strong { color: var(--text); }
 
-/* Contrôles Carrousel */
-.carousel-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.carousel-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text);
-  font-size: 1.1rem;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.carousel-btn:hover:not(:disabled) {
-  background: var(--bleu);
-  border-color: var(--bleu);
-  color: #fff;
-  transform: scale(1.06);
-}
-
-.carousel-play-btn {
-  height: 38px;
-  padding: 0 0.9rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.carousel-play-btn:hover { border-color: var(--bleu); color: #60a5fa; }
-.carousel-play-btn.paused { border-color: var(--rouge); color: #f87171; }
-
-.carousel-counter {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  min-width: 48px;
-  text-align: center;
-}
-
-.carousel-dots {
-  display: flex;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-top: 1.35rem;
-}
-
-.polls-stack > .poll-hero-card .carousel-dots {
-  margin-top: auto;
-  padding-top: 1.25rem;
-}
-
-.carousel-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  border: none;
-  background: var(--border-strong);
-  cursor: pointer;
-  padding: 0;
-  transition: all 0.25s ease;
-}
-
-.carousel-dot.active { width: 24px; background: var(--bleu); }
-
-/* Classement & Barres */
+/* Listes & Barres budgétaires */
 .top5-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-}
-
-.rank-row {
-  display: grid;
-  grid-template-columns: 40px 68px 200px 1fr 82px;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 1.1rem;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid transparent;
-  transition: background 0.2s, border-color 0.2s;
-}
-
-[data-theme="light"] .rank-row { background: rgba(15, 23, 42, 0.03); }
-
-.rank-row.qualifie {
-  border-color: rgba(96, 165, 250, 0.28);
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.12), transparent);
-}
-
-.rank-row.selected-cand {
-  border-color: rgba(96, 165, 250, 0.55);
-  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25);
+  gap: 0.32rem;
 }
 
 .rank-num {
@@ -194,57 +110,11 @@
   color: var(--text-muted);
 }
 
-.rank-row.qualifie .rank-num { background: var(--bleu); color: #fff; }
-
-.cand-avatar {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1.15rem;
-  color: #fff;
-  border: 2px solid var(--border-strong);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-  flex-shrink: 0;
-}
-
-.cand-avatar.clickable {
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.cand-avatar.clickable:hover {
-  transform: scale(1.1);
-  border-color: #60a5fa;
-  box-shadow: 0 0 18px var(--bleu-glow);
-}
-
-.cand-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-}
-
 .cand-info {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
-}
-
-.cand-name { font-weight: 700; font-size: 1rem; }
-
-.cand-tag {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #60a5fa;
-  font-weight: 700;
 }
 
 .poll-track {
@@ -270,153 +140,9 @@
   text-align: right;
 }
 
-.poll-footer-actions {
-  margin-top: 1.25rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-/* Duel bicolore (affiché uniquement sur mobile) */
-.duel-mobile-box { display: none; }
-
-/* Focus Candidat */
-.candidate-focus-card {
-  padding: 1.5rem 1.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  flex: 1;
-  justify-content: flex-start;
-}
-
-.focus-header { display: flex; align-items: center; gap: 1.25rem; }
-
-.focus-avatar {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #fff;
-  border: 3px solid var(--border-strong);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-  flex-shrink: 0;
-}
-
-.focus-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-
-.focus-kicker {
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: #60a5fa;
-  margin-bottom: 0.2rem;
-}
-
-.focus-name { font-family: var(--font-serif); font-size: 1.65rem; font-weight: 700; line-height: 1.15; }
-.focus-hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem; }
-
-.focus-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
-
-.focus-stat-box {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-[data-theme="light"] .focus-stat-box { background: rgba(15, 23, 42, 0.03); }
-
-.focus-stat-label {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-muted);
-  font-weight: 700;
-}
-
-.focus-stat-score { font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
-.focus-stat-meta { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
-
-@keyframes pollSlideIn {
-  from { opacity: 0; transform: translateX(24px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-.poll-slide-animate { animation: pollSlideIn 2s cubic-bezier(0.16, 1, 0.3, 1); }
-
-@media (min-width: 1025px) {
-  .polls-stack { gap: clamp(0.85rem, 1.6vh, 1.4rem); }
-  .polls-right-col { gap: clamp(0.85rem, 1.6vh, 1.4rem); }
-  .polls-stack .poll-hero-card { padding: clamp(0.85rem, 1.6vh, 1.35rem) clamp(1rem, 1.6vw, 1.5rem); }
-  .poll-carousel-head { padding-bottom: clamp(0.55rem, 1.1vh, 0.95rem); margin-bottom: clamp(0.55rem, 1.1vh, 0.95rem); }
-  .poll-tour-title { font-size: clamp(1.08rem, 1.9vh, 1.4rem); }
-  .poll-subtitle { font-size: clamp(0.76rem, 1.2vh, 0.88rem); }
-  .top5-list { gap: clamp(0.35rem, 0.75vh, 0.7rem); }
-  .polls-stack .rank-row {
-    grid-template-columns: 32px clamp(38px, 4.6vh, 54px) minmax(135px, 165px) 1fr 62px;
-    padding: clamp(0.38rem, 0.75vh, 0.65rem) 0.85rem;
-    gap: 0.7rem;
-  }
-  .polls-stack .cand-avatar { width: clamp(38px, 4.6vh, 54px); height: clamp(38px, 4.6vh, 54px); font-size: 0.85rem; }
-  .polls-stack .cand-name { font-size: clamp(0.82rem, 1.3vh, 0.94rem); }
-  .polls-stack .poll-pct { font-size: clamp(0.9rem, 1.5vh, 1.05rem); }
-  .polls-stack > .poll-hero-card .carousel-dots,
-  .carousel-dots { margin-top: clamp(0.5rem, 1vh, 0.95rem); padding-top: 0.4rem; }
-  .candidate-focus-card { padding: clamp(0.85rem, 1.6vh, 1.35rem) 1.5rem; gap: clamp(0.6rem, 1.2vh, 1rem); }
-  .focus-avatar { width: clamp(58px, 7vh, 86px); height: clamp(58px, 7vh, 86px); font-size: 1.3rem; }
-  .focus-name { font-size: clamp(1.15rem, 2.1vh, 1.55rem); }
-  .focus-stat-box { padding: clamp(0.55rem, 1.1vh, 0.9rem) 1rem; }
-  .focus-stat-score { font-size: clamp(1.25rem, 2.3vh, 1.65rem); }
-}
-
-/* Quand la liste du 1er tour est dépliée (> 5 candidats), on évite d'étirer la colonne de droite */
-.polls-stack:has(#card-t1 .rank-row:nth-child(6)) {
-  align-items: start;
-}
-
-.polls-stack:has(#card-t1 .rank-row:nth-child(6)) .polls-right-col {
-  height: auto;
-  position: sticky;
-  top: 84px;
-}
-
-.polls-stack:has(#card-t1 .rank-row:nth-child(6)) .candidate-focus-card {
-  flex: none;
-}
-
-.institute-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  font: inherit;
-  font-weight: 700;
-  color: var(--text);
-  border-bottom: 1px dashed rgba(96, 165, 250, 0.6);
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
-}
-
-.institute-btn:hover {
-  color: #60a5fa;
-  border-bottom-color: #60a5fa;
-}
-
-/* Lignes budgétaires compactes */
 .budget-row {
-  grid-template-columns: 28px minmax(145px, 205px) 1fr minmax(92px, auto);
   display: grid;
+  grid-template-columns: 28px minmax(145px, 205px) 1fr minmax(92px, auto);
   align-items: center;
   gap: 0.65rem;
   padding: 0.42rem 0.75rem;
@@ -450,6 +176,11 @@
   cursor: default;
 }
 
+.budget-row[role="button"]:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
 .budget-row .rank-num {
   width: 26px;
   height: 26px;
@@ -457,9 +188,7 @@
   border-radius: 7px;
 }
 
-.budget-row .poll-track {
-  height: 8px;
-}
+.budget-row .poll-track { height: 8px; }
 
 .budget-row .poll-pct {
   font-size: 0.92rem;
@@ -478,32 +207,24 @@
   margin-top: 0.05rem;
 }
 
-/* Différenciation graphique Recettes (Émeraude) vs Dépenses (Bleu) */
-.poll-tour-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
+/* Focus Mission / Recette */
+.candidate-focus-card {
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  flex: 1;
+  justify-content: flex-start;
 }
 
-.badge-recette {
-  background: rgba(16, 185, 129, 0.16);
-  color: #34d399;
-  border-color: rgba(16, 185, 129, 0.35);
+.candidate-focus-card.focus-is-recette {
+  border-left: 3px solid #10b981;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), var(--bg-card) 45%);
 }
 
-[data-theme="light"] .badge-recette {
-  color: #047857;
-  background: rgba(16, 185, 129, 0.12);
-}
-
-.badge-depense {
-  background: var(--bleu-glow);
-  color: #60a5fa;
-  border-color: rgba(96, 165, 250, 0.35);
-}
-
-[data-theme="light"] .badge-depense {
-  color: var(--bleu);
+.candidate-focus-card.focus-is-depense {
+  border-left: 3px solid #3b82f6;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.09), var(--bg-card) 45%);
 }
 
 .focus-kicker-pill {
@@ -519,57 +240,56 @@
   margin-bottom: 0.35rem;
 }
 
-.candidate-focus-card.focus-is-recette {
-  border-left: 3px solid #10b981;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), var(--bg-card) 45%);
+.focus-name {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
-.candidate-focus-card.focus-is-depense {
-  border-left: 3px solid #3b82f6;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.09), var(--bg-card) 45%);
+.focus-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
 }
 
-/* Compactage vertical desktop pour tout afficher sans scroller */
-@media (min-width: 1025px) {
-  .polls-stack .poll-hero-card {
-    padding: clamp(0.75rem, 1.3vh, 1.05rem) clamp(0.95rem, 1.4vw, 1.3rem);
-  }
-  .poll-carousel-head {
-    padding-bottom: 0.5rem;
-    margin-bottom: 0.55rem;
-  }
-  .top5-list {
-    gap: 0.32rem;
-  }
-  .budget-row {
-    padding: clamp(0.3rem, 0.55vh, 0.44rem) 0.75rem;
-  }
-  .candidate-focus-card {
-    padding: clamp(0.75rem, 1.3vh, 1.05rem) 1.25rem;
-    gap: 0.65rem;
-  }
-  .focus-name {
-    font-size: clamp(1.05rem, 1.8vh, 1.35rem);
-  }
-  .focus-stat-box {
-    padding: 0.45rem 0.75rem;
-  }
-  .focus-stat-score {
-    font-size: clamp(1.15rem, 2vh, 1.45rem);
-  }
+.focus-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem;
 }
 
-@media (max-width: 768px) {
-  .budget-row {
-    grid-template-columns: 28px 1fr auto;
-    gap: 0.45rem;
-    padding: 0.45rem 0.6rem;
-  }
-  .budget-row .poll-track {
-    grid-column: span 3;
-    order: 4;
-    height: 7px;
-  }
+.focus-stat-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+[data-theme="light"] .focus-stat-box { background: rgba(15, 23, 42, 0.03); }
+
+.focus-stat-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.focus-stat-score {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.focus-stat-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
 }
 
 /* Barre de filtres (Mode Exploration Dépenses) */
@@ -601,9 +321,7 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-[data-theme="light"] .missions-search-wrap input {
-  background: rgba(15, 23, 42, 0.04);
-}
+[data-theme="light"] .missions-search-wrap input { background: rgba(15, 23, 42, 0.04); }
 
 .missions-search-wrap input:focus {
   border-color: #60a5fa;
@@ -668,9 +386,7 @@
   scrollbar-color: var(--border-strong) transparent;
 }
 
-.missions-list-scroll::-webkit-scrollbar {
-  width: 6px;
-}
+.missions-list-scroll::-webkit-scrollbar { width: 6px; }
 
 .missions-list-scroll::-webkit-scrollbar-thumb {
   background: var(--border-strong);
@@ -684,20 +400,6 @@
   color: var(--text-muted);
   border: 1px dashed var(--border);
   border-radius: var(--radius-md);
-}
-
-/* Compactage desktop pour garantir Dépenses (Top 3) + Détail sans scroller la page */
-@media (min-width: 1025px) {
-  .polls-right-col .poll-hero-card {
-    padding: clamp(0.8rem, 1.4vh, 1.15rem) clamp(1rem, 1.5vw, 1.4rem);
-  }
-  .polls-right-col .poll-carousel-head {
-    padding-bottom: 0.55rem;
-    margin-bottom: 0.65rem;
-  }
-  .polls-right-col .budget-row {
-    padding: clamp(0.38rem, 0.75vh, 0.58rem) 0.85rem;
-  }
 }
 
 /* Pilules Budget Vert (Impact écologique) */
@@ -728,7 +430,6 @@
   font-weight: 700;
 }
 
-/* Variantes sémantiques */
 .green-pill.green-fav {
   background: rgba(16, 185, 129, 0.15);
   border-color: rgba(16, 185, 129, 0.4);
@@ -753,7 +454,56 @@
   color: var(--text-muted);
 }
 
-/* Adaptation Thème Clair */
 [data-theme="light"] .green-pill.green-fav { color: #047857; }
 [data-theme="light"] .green-pill.green-defav { color: #b91c1c; }
 [data-theme="light"] .green-pill.green-mixte { color: #b45309; }
+
+/* Compactage vertical desktop (tout afficher sans scroller la page) */
+@media (min-width: 1025px) {
+  .polls-stack,
+  .polls-right-col {
+    gap: clamp(0.85rem, 1.6vh, 1.4rem);
+  }
+  .polls-stack .poll-hero-card {
+    padding: clamp(0.75rem, 1.3vh, 1.05rem) clamp(0.95rem, 1.4vw, 1.3rem);
+  }
+  .polls-right-col .poll-hero-card {
+    padding: clamp(0.8rem, 1.4vh, 1.15rem) clamp(1rem, 1.5vw, 1.4rem);
+  }
+  .poll-carousel-head {
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+  .polls-right-col .poll-carousel-head {
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.65rem;
+  }
+  .poll-tour-title { font-size: clamp(1.08rem, 1.9vh, 1.4rem); }
+  .poll-subtitle { font-size: clamp(0.76rem, 1.2vh, 0.88rem); }
+  .budget-row {
+    padding: clamp(0.3rem, 0.55vh, 0.44rem) 0.75rem;
+  }
+  .polls-right-col .budget-row {
+    padding: clamp(0.38rem, 0.75vh, 0.58rem) 0.85rem;
+  }
+  .candidate-focus-card {
+    padding: clamp(0.75rem, 1.3vh, 1.05rem) 1.25rem;
+    gap: 0.65rem;
+  }
+  .focus-name { font-size: clamp(1.05rem, 1.8vh, 1.35rem); }
+  .focus-stat-box { padding: 0.45rem 0.75rem; }
+  .focus-stat-score { font-size: clamp(1.15rem, 2vh, 1.45rem); }
+}
+
+@media (max-width: 768px) {
+  .budget-row {
+    grid-template-columns: 28px 1fr auto;
+    gap: 0.45rem;
+    padding: 0.45rem 0.6rem;
+  }
+  .budget-row .poll-track {
+    grid-column: span 3;
+    order: 4;
+    height: 7px;
+  }
+}

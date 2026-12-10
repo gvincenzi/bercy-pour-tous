@@ -1,4 +1,4 @@
-/* css/countdown.css */
+/* css/hero-balance.css */
 .countdown-hero {
   scroll-margin-top: 90px;
   position: relative;
@@ -96,15 +96,6 @@
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--text-muted);
-}
-
-.cd-sep {
-  font-family: var(--font-mono);
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  opacity: 0.5;
-  padding-bottom: 1rem;
 }
 
 /* Barre compacte mobile (masquée sur desktop) */

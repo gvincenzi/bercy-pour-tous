@@ -11,6 +11,7 @@ export const BUDGET_CONFIG = {
     },
     recettes: {
       id: 'plf25-recettes-du-budget-general',
+      year: 2025,
       label: 'PLF 2025 — Recettes du budget général',
       shortLabel: 'PLF 2025',
       kpiTag: 'PLF 25',
@@ -35,13 +36,13 @@ export const BUDGET_CONFIG = {
       key: 'cp2025',
       shortLabel: 'LFI 2025',
       fieldPatterns: ['lfi_2025', 'lfi 2025', '2025'],
+      isDefault: true,
     },
     {
       year: 2026,
       key: 'cp2026',
       shortLabel: 'PLF 2026',
       fieldPatterns: ['plf_2026', 'plf 2026', '2026'],
-      isDefault: true,
     },
   ],
 };

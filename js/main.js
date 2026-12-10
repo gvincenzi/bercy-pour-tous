@@ -193,6 +193,15 @@ function renderHero() {
   document.getElementById('hero-mobile-text').textContent =
     `Déficit (${selectedYear}) : -${(deficit / 1e9).toFixed(0)} Md€`;
   document.getElementById('hero-mobile-badge').textContent = `${pctCredit}% à crédit`;
+
+  const recYear = BUDGET_CONFIG.datasets.recettes.year;
+  const subtitleEl = document.getElementById('hero-subtitle');
+  if (subtitleEl) {
+    subtitleEl.innerHTML =
+      recYear && selectedYear !== recYear
+        ? `<span>Périmètre PDE (hors Sécu &amp; collectivités)</span><span>•</span><span style="color:#fbbf24;">Note : dépenses ${selectedYear} croisées avec recettes ${escapeHtml(BUDGET_CONFIG.datasets.recettes.shortLabel)}</span>`
+        : `<span>Périmètre des dépenses de l'État (hors Sécu &amp; collectivités)</span>`;
+  }
 }
 
 function buildMissionsRowsHtml(sortedMissions) {
@@ -218,7 +227,7 @@ function buildMissionsRowsHtml(sortedMissions) {
       const isSel = selectedItem?.type === 'mission' && selectedItem.name === m.name;
 
       return `
-        <div class="budget-row ${isSel ? 'selected-cand' : ''}" data-mission="${escapeHtml(m.name)}">
+        <div role="button" tabindex="0" class="budget-row ${isSel ? 'selected-cand' : ''}" data-mission="${escapeHtml(m.name)}">
           <div class="rank-num">#${rank}</div>
           <div class="cand-info">
             <span class="budget-name">${escapeHtml(displayMissionName(m.name))}</span>
@@ -285,7 +294,7 @@ function renderCockpit() {
               const isSel = selectedItem?.type === 'recette' && selectedItem.name === fam.name;
               const pct = totalDep > 0 ? ((fam.amount / totalDep) * 100).toFixed(1) : '0.0';
               return `
-                <div class="budget-row ${isSel ? 'selected-cand' : ''}" data-recette="${escapeHtml(fam.name)}">
+                <div role="button" tabindex="0" class="budget-row ${isSel ? 'selected-cand' : ''}" data-recette="${escapeHtml(fam.name)}">
                   <div class="rank-num">#${idx + 1}</div>
                   <div class="cand-info">
                     <span class="budget-name">${escapeHtml(fam.name)}</span>
@@ -414,8 +423,8 @@ function updateMissionsListOnly() {
 }
 
 function bindRowClicks(rootEl) {
-  rootEl.querySelectorAll('[data-mission]').forEach((row) => {
-    row.addEventListener('click', () => {
+  const activateRow = (row) => {
+    if (row.dataset.mission) {
       selectedItem = { type: 'mission', name: row.dataset.mission };
       if (window.innerWidth <= 768) {
         openDrawer('mission', row.dataset.mission);
@@ -423,17 +432,23 @@ function bindRowClicks(rootEl) {
         updateSelectionHighlight();
         loadFocusPanel();
       }
-    });
-  });
-
-  rootEl.querySelectorAll('[data-recette]').forEach((row) => {
-    row.addEventListener('click', () => {
+    } else if (row.dataset.recette) {
       selectedItem = { type: 'recette', name: row.dataset.recette };
       if (window.innerWidth <= 768) {
         openDrawer('recette', row.dataset.recette);
       } else {
         updateSelectionHighlight();
         loadFocusPanel();
+      }
+    }
+  };
+
+  rootEl.querySelectorAll('[data-mission], [data-recette]').forEach((row) => {
+    row.addEventListener('click', () => activateRow(row));
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activateRow(row);
       }
     });
   });
@@ -906,3 +921,11 @@ async function loadAllData() {
 initTheme();
 initYearSelector();
 loadAllData();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service Worker non enregistré :', err);
+    });
+  });
+}
