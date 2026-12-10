@@ -23,9 +23,9 @@ Conçu sans serveur backend ni base de données, le projet interroge directement
 - **Bandeau d'équilibre & « Règle des 1 000 € »** : visualise immédiatement les dépenses, les recettes nettes, le déficit à emprunter et la proportion financée à crédit (*pour 1 000 € dépensés, X € viennent des recettes et Y € de l'emprunt*).
 - **Miroir Recettes vs Dépenses** :
   - **À gauche (Recettes)** : grandes familles fiscales (TVA, Impôt sur le revenu, Impôt sur les sociétés, énergies, patrimoine) et passage transparent du brut au net via les *Remboursements & crédits d'impôt*.
-  - **À droite (Dépenses)** : missions de l'État sur 3 millésimes (`Exécution 2024`, `LFI 2025`, `PLF 2026` en périmètre PDE), avec bascule instantanée entre **Md€** et **pour 1 000 €**.
-- **Mode Exploration (45 missions)** : recherche dynamique insensible aux accents, filtres par tranches de montants et liste à défilement interne.
-- **Focus à chaud** : cliquez sur n'importe quelle mission ou recette pour afficher ses programmes, son évolution 2024 → 2026 et sa cotation **Budget Vert** (impact écologique).
+  - **À droite (Dépenses)** : missions de l'État sur les derniers millésimes disponibles (Exécution, LFI et PLF en périmètre PDE), avec bascule instantanée entre **Md€** et **pour 1 000 €**.
+- **Mode Exploration (toutes les missions)** : recherche dynamique insensible aux accents, filtres par tranches de montants et liste à défilement interne.
+- **Focus à chaud** : cliquez sur n'importe quelle mission ou recette pour afficher ses programmes, son évolution pluriannuelle et sa cotation **Budget Vert** (impact écologique).
 - **Transparence Open Data & Lexique** : tiroir latéral avec les requêtes API exactes appelées par le navigateur et un lexique budgétaire grand public.
 - **Thème Sombre / Clair & Mobile PWA** : interface responsive installable sur smartphone (`manifest.json`).
 
@@ -42,11 +42,11 @@ Conçu sans serveur backend ni base de données, le projet interroge directement
 
 ## 📊 Sources des données (Open Data)
 
-Les données proviennent exclusivement du portail officiel [**data.economie.gouv.fr**](https://data.economie.gouv.fr/) (API Explore v2.1) :
+Les données proviennent exclusivement du portail officiel [**data.economie.gouv.fr**](https://data.economie.gouv.fr/) (API Explore v2.1) et sont centralisées dans [`js/config.js`](./js/config.js) :
 
-- **Dépenses & Budget Vert** : `plf-2026-budget-vert` (Périmètre des dépenses de l'État — PDE).
-- **Recettes du Budget général** : `plf25-recettes-du-budget-general`.
-- **Remboursements et dégrèvements d'impôts d'État** : `plf25-depenses-2025-selon-destination`.
+- **Dépenses & Budget Vert** : jeu de données *Budget Vert* (Périmètre des dépenses de l'État — PDE).
+- **Recettes du Budget général** : jeu de données des recettes fiscales et non fiscales.
+- **Remboursements et dégrèvements d'impôts d'État** : jeu de données des dépenses selon destination (passage du brut au net).
 
 ---
 
