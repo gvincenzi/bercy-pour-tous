@@ -266,3 +266,13 @@
   flex-shrink: 0;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
+
+/* Évite la répétition du titre et du badge quand le Focus s'ouvre dans le Drawer mobile */
+.drawer-body .focus-kicker-pill,
+.drawer-body .focus-name {
+  display: none;
+}
+
+.drawer-body .focus-hint {
+  margin-top: 0;
+}
