@@ -72,6 +72,14 @@ function getMissionColor(name) {
   return '#6366f1';
 }
 
+function getGreenBadgeClass(cotation) {
+  const c = String(cotation || '').toLowerCase();
+  if (c.includes('défavorable')) return 'green-defav';
+  if (c.includes('favorable')) return 'green-fav';
+  if (c.includes('mixte')) return 'green-mixte';
+  return 'green-neutre';
+}
+
 /* ==========================================
    THÈME & SÉLECTEUR DE MILLÉSIME
    ========================================== */
@@ -539,14 +547,16 @@ async function buildFocusHtml(item) {
       </div>
       <div class="focus-stat-box">
         <span class="focus-stat-label">Impact Budget Vert (${detail.latestYear})</span>
-        <div class="green-pills" style="margin-top:0.25rem;">
+        <div class="green-pills">
           ${detail.budgetVert
-            .slice(0, 3)
-            .map(
-              (g) => `
-                <span class="green-pill">${escapeHtml(g.cotation)} : ${(g.amount / 1e9).toFixed(1)} Md€</span>
-              `
-            )
+            .slice(0, 4)
+            .map((g) => {
+              const cls = getGreenBadgeClass(g.cotation);
+              const valStr = g.amount >= 1e9
+                ? `${(g.amount / 1e9).toFixed(1)} Md€`
+                : `${Math.round(g.amount / 1e6)} M€`;
+              return `<span class="green-pill ${cls}">${escapeHtml(g.cotation)} <strong>${valStr}</strong></span>`;
+            })
             .join('')}
         </div>
       </div>
