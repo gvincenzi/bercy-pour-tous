@@ -744,8 +744,8 @@ async function openDrawer(tab, param = null) {
           <a href="https://github.com/gvincenzi/bercy-pour-tous" target="_blank" rel="noopener" class="action-btn" style="text-decoration:none; flex:0 1 auto;">
             💻 Code source sur GitHub ↗
           </a>
-          <a href="https://data.economie.gouv.fr/" target="_blank" rel="noopener" class="action-btn" style="text-decoration:none; flex:0 1 auto;">
-            🏛️ Portail data.economie.gouv.fr ↗
+          <a href="https://www.data.gouv.fr/reuses/bercy-pour-tous" target="_blank" rel="noopener" class="action-btn" style="text-decoration:none; flex:0 1 auto;">
+            🏛️ Fiche officielle data.gouv.fr ↗
           </a>
         </div>
       </div>

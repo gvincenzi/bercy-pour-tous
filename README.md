@@ -12,6 +12,10 @@
   <a href="https://gvincenzi.github.io/bercy-pour-tous/" target="_blank">
     <strong>🌐 Accéder au site en direct : gvincenzi.github.io/bercy-pour-tous</strong>
   </a>
+  <br />
+  <a href="https://www.data.gouv.fr/reuses/bercy-pour-tous" target="_blank">
+    🏛️ Réutilisation officielle sur data.gouv.fr
+  </a>
 </p>
 
 ---
