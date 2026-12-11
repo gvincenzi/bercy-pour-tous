@@ -1,7 +1,7 @@
 {
-  "name": "Bercy Pour Tous — Observatoire du budget de l'État",
+  "name": "Bercy Pour Tous — Observatoire des finances publiques",
   "short_name": "Bercy Pour Tous",
-  "description": "Tableau de bord open source pour comprendre le budget de l'État français en direct.",
+  "description": "Tableau de bord open source pour comprendre les finances publiques françaises en direct (État, Sécu, Collectivités).",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#070913",
