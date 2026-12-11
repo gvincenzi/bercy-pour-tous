@@ -986,7 +986,7 @@ async function openDrawer(tab, param = null) {
       <div class="glass-card" style="padding:1.4rem; display:flex; flex-direction:column; gap:0.6rem;">
         <h3 style="font-family:var(--font-serif); font-size:1.25rem;">Auteur, Licence & Confidentialité</h3>
         <p style="color:var(--text-muted); font-size:0.88rem; line-height:1.55;">
-          Conçu et développé par <strong>Giuseppe Vincenzi</strong> • Licence <strong>MIT</strong>.<br>
+          Conçu et développé par <a href="https://gvincenzi.github.io/fr/" target="_blank" rel="noopener" style="color:#60a5fa; font-weight:700; text-decoration:none;">Giuseppe Vincenzi ↗</a> • Licence <strong>MIT</strong>.<br>
           <strong>Vie privée :</strong> Ce site ne possède ni base de données, ni outil de suivi, ni cookie publicitaire. Vos préférences (thème, cache) restent strictement stockées dans le <code>localStorage</code> de votre navigateur.
         </p>
       </div>

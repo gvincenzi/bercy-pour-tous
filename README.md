@@ -78,4 +78,4 @@ Ouvrez ensuite http://localhost:8000 dans votre navigateur.
 
 ## 👤 Auteur & 📄 Licence
 
-Giuseppe Vincenzi — Distribué sous licence MIT.
+[**Giuseppe Vincenzi**](https://gvincenzi.github.io/fr/) — Distribué sous licence **MIT**.
