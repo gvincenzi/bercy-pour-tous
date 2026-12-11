@@ -150,3 +150,57 @@
   background: var(--bleu);
   color: #fff;
 }
+
+/* Barre de sélection de périmètre (v2.0.0) */
+/* Barre de sélection de périmètre (v2.0.0) */
+.scope-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  padding: 0.35rem;
+  border-radius: 16px;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.scope-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.scope-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="light"] .scope-btn:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.scope-btn.active {
+  background: var(--bleu);
+  color: #fff;
+  box-shadow: 0 4px 14px var(--bleu-glow);
+}
+
+.scope-sub {
+  font-size: 0.72rem;
+  opacity: 0.8;
+  font-weight: 500;
+}

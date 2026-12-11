@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bercy Pour Tous" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Bercy Pour Tous — Observatoire du budget de l'État" />
-  <meta property="og:description" content="Explorez en direct où va l'argent public et d'où viennent les recettes de l'État français grâce aux données ouvertes de Bercy. Projet citoyen, gratuit et open source." />
+  <meta property="og:title" content="Bercy Pour Tous — Observatoire des finances publiques" />
+  <meta property="og:description" content="Explorez en direct où va l'argent public en France (Total consolidé, État, Sécurité sociale et Collectivités locales) grâce aux données ouvertes de Bercy et de l'INSEE/Eurostat." />
   <meta property="og:url" content="https://gvincenzi.github.io/bercy-pour-tous/" />
-  <title>Bercy Pour Tous — Observatoire du budget de l'État</title>
+  <title>Bercy Pour Tous — Observatoire des finances publiques</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -24,10 +24,10 @@
 
   <link rel="stylesheet" href="./css/base.css?v=1" />
   <link rel="stylesheet" href="./css/layout.css?v=2" />
-  <link rel="stylesheet" href="./css/hero-balance.css?v=2" />
+  <link rel="stylesheet" href="./css/hero-balance.css?v=5" />
   <link rel="stylesheet" href="./css/mirror.css?v=3" />
   <link rel="stylesheet" href="./css/drawer.css?v=3" />
-  <link rel="stylesheet" href="./css/mobile.css?v=2" />
+  <link rel="stylesheet" href="./css/mobile.css?v=5" />
 </head>
 <body>
   <div class="aurora-bg">
@@ -60,6 +60,22 @@
   </header>
 
   <main class="page-container">
+    <!-- SÉLECTEUR DE PÉRIMÈTRE (v2.0.0) -->
+    <div class="scope-bar" id="scope-selector" role="tablist" aria-label="Périmètre des finances publiques">
+      <button type="button" class="scope-btn active" data-scope="total" role="tab" aria-selected="true">
+        🌍 Total France <span class="scope-sub">(Consolidé)</span>
+      </button>
+      <button type="button" class="scope-btn" data-scope="etat" role="tab" aria-selected="false">
+        🏛️ État <span class="scope-sub">(Bercy)</span>
+      </button>
+      <button type="button" class="scope-btn" data-scope="secu" role="tab" aria-selected="false">
+        🏥 Sécurité sociale
+      </button>
+      <button type="button" class="scope-btn" data-scope="local" role="tab" aria-selected="false">
+        🏘️ Collectivités locales
+      </button>
+    </div>
+
     <!-- 0. HERO : ÉQUILIBRE DE L'ÉTAT -->
     <section id="equilibre" class="countdown-hero glass-card">
       <div class="cd-hero-left">
@@ -189,6 +205,6 @@
     <div class="drawer-body" id="drawer-body"></div>
   </aside>
 
-  <script type="module" src="./js/main.js?v=5"></script>
+  <script type="module" src="./js/main.js?v=8"></script>
 </body>
 </html>

@@ -2,10 +2,10 @@
   <img src="./icon.svg" width="110" height="110" alt="Logo Bercy Pour Tous" />
 </p>
 
-<h1 align="center">💶 Bercy Pour Tous — Observatoire du budget de l'État</h1>
+<h1 align="center">💶 Bercy Pour Tous — Observatoire des finances publiques</h1>
 
 <p align="center">
-  Tableau de bord (« cockpit ») 100 % statique, sans base de données et PWA pour comprendre en direct où va l'argent public et d'où viennent les recettes de l'État français.
+  Tableau de bord (« cockpit ») 100 % statique, sans base de données et PWA pour comprendre en direct où va l'argent public en France (Total consolidé, État, Sécurité sociale et Collectivités locales).
 </p>
 
 <p align="center">
@@ -20,17 +20,20 @@
 
 ---
 
-Conçu sans serveur backend ni base de données, le projet interroge directement les **API Open Data de Bercy** (`data.economie.gouv.fr`) avec agrégation à chaud et mise en cache dans le `localStorage` du navigateur.
+Conçu sans serveur backend ni base de données, le projet interroge directement les **API Open Data de Bercy** (`data.economie.gouv.fr`) et d'**Eurostat / INSEE** (`ec.europa.eu/eurostat`) avec agrégation à chaud dans le navigateur et mise en cache dans le `localStorage`.
 
 ## ✨ Fonctionnalités principales
 
-- **Bandeau d'équilibre & « Règle des 1 000 € »** : visualise immédiatement les dépenses, les recettes nettes, le déficit à emprunter et la proportion financée à crédit (*pour 1 000 € dépensés, X € viennent des recettes et Y € de l'emprunt*).
-- **Miroir Recettes vs Dépenses** :
-  - **À gauche (Recettes)** : grandes familles fiscales (TVA, Impôt sur le revenu, Impôt sur les sociétés, énergies, patrimoine) et passage transparent du brut au net via les *Remboursements & crédits d'impôt*.
-  - **À droite (Dépenses)** : missions de l'État sur les derniers millésimes disponibles (Exécution, LFI et PLF en périmètre PDE), avec bascule instantanée entre **Md€** et **pour 1 000 €**.
-- **Mode Exploration (toutes les missions)** : recherche dynamique insensible aux accents, filtres par tranches de montants et liste à défilement interne.
-- **Focus à chaud** : cliquez sur n'importe quelle mission ou recette pour afficher ses programmes, son évolution pluriannuelle et sa cotation **Budget Vert** (impact écologique).
-- **Transparence Open Data & Lexique** : tiroir latéral avec les requêtes API exactes appelées par le navigateur et un lexique budgétaire grand public.
+- **4 périmètres en un clic** :
+  - **🌍 Total France (Consolidé)** *(vue par défaut)* : l'ensemble de la dépense publique française (Administrations publiques `S13`, consolidé sans doubles comptes).
+  - **🏛️ État (Bercy)** : le budget voté/exécuté de l'État détaillé par missions sur les derniers millésimes disponibles (Exécution, LFI et PLF en périmètre PDE).
+  - **🏥 Sécurité sociale** (`S1314`) : retraites, santé, famille, chômage et recettes sociales (cotisations, CSG, impôts affectés).
+  - **🏘️ Collectivités locales** (`S1313`) : communes, départements et régions (éducation, action sociale, transports, impôts locaux et dotations).
+- **Bandeau d'équilibre & « Règle des 1 000 € »** : visualise immédiatement les dépenses, les recettes, le solde et la part financée à crédit (*pour 1 000 € dépensés, X € viennent des recettes et Y € de l'emprunt*).
+- **Miroir Recettes vs Dépenses** : bascule instantanée entre **Md€** et **pour 1 000 €**, avec passage transparent du brut au net via les *Remboursements & crédits d'impôt* sur le budget de l'État.
+- **Mode Exploration & Filtres** : recherche dynamique insensible aux accents, filtres par tranches de montants et liste à défilement interne.
+- **Focus à chaud** : cliquez sur n'importe quelle ligne pour afficher les programmes et la cotation **Budget Vert** (État), les sous-fonctions **COFOG** (Total France, Sécu, Collectivités) ou le détail fiscal (Recettes).
+- **Transparence Open Data & Lexique** : tiroir latéral avec les URLs d'API exactes appelées par le navigateur et un lexique budgétaire grand public.
 - **Thème Sombre / Clair & Mobile PWA** : interface responsive installable sur smartphone (`manifest.json`).
 
 ---
@@ -46,11 +49,13 @@ Conçu sans serveur backend ni base de données, le projet interroge directement
 
 ## 📊 Sources des données (Open Data)
 
-Les données proviennent exclusivement du portail officiel [**data.economie.gouv.fr**](https://data.economie.gouv.fr/) (API Explore v2.1) et sont centralisées dans [`js/config.js`](./js/config.js) :
-
-- **Dépenses & Budget Vert** : jeu de données *Budget Vert* (Périmètre des dépenses de l'État — PDE).
-- **Recettes du Budget général** : jeu de données des recettes fiscales et non fiscales.
-- **Remboursements et dégrèvements d'impôts d'État** : jeu de données des dépenses selon destination (passage du brut au net).
+- **Budget de l'État** — Portail [**data.economie.gouv.fr**](https://data.economie.gouv.fr/) (API Explore v2.1, configuration centralisée dans [`js/config.js`](./js/config.js)) :
+  - *Budget Vert* (Dépenses en périmètre PDE & cotation écologique).
+  - *Recettes du Budget général* (recettes fiscales et non fiscales).
+  - *Dépenses selon destination* (remboursements et dégrèvements d'impôts d'État).
+- **Total France, Sécurité sociale & Collectivités locales** — API [**Eurostat**](https://ec.europa.eu/eurostat/) (Comptes nationaux transmis par l'INSEE) :
+  - `gov_10a_main` (Grands équilibres et recettes par sous-secteur `S13`, `S1313`, `S1314`).
+  - `gov_10a_exp` (Dépenses consolidées par fonction internationale `COFOG`).
 
 ---
 
@@ -66,13 +71,11 @@ Les données proviennent exclusivement du portail officiel [**data.economie.gouv
 git clone https://github.com/gvincenzi/bercy-pour-tous.git
 cd bercy-pour-tous
 python3 -m http.server 8000
+Ouvrez ensuite http://localhost:8000 dans votre navigateur.
 ```
-
-Ouvrez ensuite `http://localhost:8000` dans votre navigateur.
 
 ---
 
 ## 👤 Auteur & 📄 Licence
 
-**Giuseppe Vincenzi** — Distribué sous licence **MIT**.
-
+Giuseppe Vincenzi — Distribué sous licence MIT.

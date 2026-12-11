@@ -4,6 +4,29 @@
 }
 
 @media (max-width: 768px) {
+  .scope-bar {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scope-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scope-btn {
+    flex: 0 0 auto;
+    padding: 0.4rem 0.78rem;
+    font-size: 0.78rem;
+  }
+
+  .scope-sub {
+    display: none;
+  }
+
   /* Topbar fixe sur mobile (évite le saut de position: sticky sur iOS) */
   .topbar {
     position: fixed;

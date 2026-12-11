@@ -2,6 +2,7 @@
 import { storage } from './storage.js';
 import { BUDGET_CONFIG } from './config.js';
 import { fetchMissionsSummary, fetchMissionDetail, fetchRecettesSummary } from './api-budget.js';
+import { fetchSectorSummary } from './api-eurostat.js';
 
 const budgetContainer = document.getElementById('budget-container');
 const themeBtn = document.getElementById('theme-btn');
@@ -9,6 +10,53 @@ const themeBtn = document.getElementById('theme-btn');
 const defaultYearObj =
   BUDGET_CONFIG.years.find((y) => y.isDefault) ||
   BUDGET_CONFIG.years[BUDGET_CONFIG.years.length - 1];
+
+const SCOPES = {
+  etat: {
+    id: 'etat',
+    label: 'État (Bercy)',
+    subtitle: "Périmètre des dépenses de l'État (hors Sécu & collectivités)",
+    depBadge: 'Dépenses',
+    recBadge: `Recettes • ${BUDGET_CONFIG.datasets.recettes.shortLabel}`,
+    recKpiTag: BUDGET_CONFIG.datasets.recettes.kpiTag,
+    depTitle: "Où va l'argent ?",
+    recSubtitle: null,
+  },
+  secu: {
+    id: 'secu',
+    sector: 'S1314',
+    label: 'Sécurité sociale',
+    subtitle: 'Sécurité sociale (S1314) • Comptes nationaux INSEE / Eurostat',
+    depBadge: 'Fonctions COFOG',
+    recBadge: 'Recettes • Comptes nationaux',
+    depTitle: 'Où va la Sécu ?',
+    recSubtitle: 'Cotisations, CSG, impôts affectés & transferts',
+  },
+  local: {
+    id: 'local',
+    sector: 'S1313',
+    label: 'Collectivités locales',
+    subtitle: 'Communes, départements & régions (S1313) • INSEE / Eurostat',
+    depBadge: 'Fonctions COFOG',
+    recBadge: 'Recettes • Comptes nationaux',
+    depTitle: 'Où va le budget local ?',
+    recSubtitle: 'Impôts locaux, dotations de l’État & redevances',
+  },
+  total: {
+    id: 'total',
+    sector: 'S13',
+    label: 'Total France (APU)',
+    subtitle: 'Ensemble des Administrations Publiques (S13, consolidé sans doubles comptes)',
+    depBadge: 'Fonctions COFOG',
+    recBadge: 'Recettes consolidées',
+    depTitle: 'Où va toute la dépense publique ?',
+    recSubtitle: 'Toutes administrations confondues (État + Sécu + Local)',
+  },
+};
+
+let currentScope = 'total';
+let etatCache = null; // { missionsData, recettesData }
+let eurostatCache = {}; // { S1314: ..., S1313: ..., S13: ... }
 
 let missionsData = null;
 let recettesData = null;
@@ -63,12 +111,13 @@ function formatMoney(euros, totalDepenses) {
 
 function getMissionColor(name) {
   const n = name.toLowerCase();
-  if (n.includes('pension') || n.includes('solidarité')) return '#ec4899';
-  if (n.includes('enseignement') || n.includes('recherche')) return '#3b82f6';
-  if (n.includes('défense') || n.includes('sécurité')) return '#1d4ed8';
-  if (n.includes('écologie')) return '#16a34a';
-  if (n.includes('psr') || n.includes('cohésion')) return '#0ea5e9';
-  if (n.includes('engagement') || n.includes('dette')) return '#f59e0b';
+  if (n.includes('pension') || n.includes('solidarité') || n.includes('protection sociale')) return '#ec4899';
+  if (n.includes('santé')) return '#10b981';
+  if (n.includes('enseignement') || n.includes('recherche') || n.includes('éducation')) return '#3b82f6';
+  if (n.includes('défense') || n.includes('sécurité') || n.includes('ordre public')) return '#1d4ed8';
+  if (n.includes('écologie') || n.includes('environnement')) return '#16a34a';
+  if (n.includes('psr') || n.includes('cohésion') || n.includes('logement')) return '#0ea5e9';
+  if (n.includes('engagement') || n.includes('dette') || n.includes('services publics généraux')) return '#f59e0b';
   return '#6366f1';
 }
 
@@ -81,7 +130,7 @@ function getGreenBadgeClass(cotation) {
 }
 
 /* ==========================================
-   THÈME & SÉLECTEUR DE MILLÉSIME
+   THÈME & SÉLECTEURS
    ========================================== */
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
@@ -101,9 +150,12 @@ function initTheme() {
   });
 }
 
-function initYearSelector() {
+function renderYearSelector() {
   const container = document.getElementById('year-selector');
-  if (container) {
+  const recLabel = document.getElementById('kpi-recettes-label');
+  if (!container) return;
+
+  if (currentScope === 'etat') {
     container.innerHTML = BUDGET_CONFIG.years
       .map(
         (y) =>
@@ -119,12 +171,37 @@ function initYearSelector() {
         renderCockpit();
       });
     });
-  }
 
-  const recLabel = document.getElementById('kpi-recettes-label');
-  if (recLabel) {
-    recLabel.textContent = `Recettes (${BUDGET_CONFIG.datasets.recettes.kpiTag})`;
+    if (recLabel) recLabel.textContent = `Recettes (${BUDGET_CONFIG.datasets.recettes.kpiTag})`;
+  } else {
+    const scopeMeta = SCOPES[currentScope];
+    const estatData = eurostatCache[scopeMeta.sector];
+    const yr = estatData?.year || 2024;
+    container.innerHTML = `<button class="seg-btn active" type="button" title="Dernier exercice consolidé disponible sur Eurostat">Exéc. ${yr} (INSEE)</button>`;
+    if (recLabel) recLabel.textContent = `Recettes (${yr})`;
   }
+}
+
+function initScopeSelector() {
+  document.querySelectorAll('[data-scope]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextScope = btn.dataset.scope;
+      if (nextScope === currentScope) return;
+
+      document.querySelectorAll('[data-scope]').forEach((b) => {
+        const active = b.dataset.scope === nextScope;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+
+      currentScope = nextScope;
+      selectedItem = null;
+      exploreMissions = false;
+      missionQuery = '';
+      amountFilter = 'all';
+      loadCurrentScope();
+    });
+  });
 }
 
 /* ==========================================
@@ -177,30 +254,39 @@ function renderHero() {
 
   const totalDep = missionsData.totals[selectedYear] || 0;
   const totalRec = recettesData.total || 0;
-  const deficit = Math.max(0, totalDep - totalRec);
+  const solde = totalRec - totalDep; // négatif = déficit, positif = excédent
+  const deficit = Math.max(0, -solde);
   const pctCredit = totalDep > 0 ? Math.round((deficit / totalDep) * 100) : 0;
 
   document.getElementById('kpi-depenses').textContent = `${(totalDep / 1e9).toFixed(0)} Md€`;
   document.getElementById('kpi-recettes').textContent = `${(totalRec / 1e9).toFixed(0)} Md€`;
-  document.getElementById('kpi-solde').textContent = `-${(deficit / 1e9).toFixed(0)} Md€`;
+  document.getElementById('kpi-solde').textContent =
+    solde >= 0 ? `+${(solde / 1e9).toFixed(1)} Md€` : `-${(deficit / 1e9).toFixed(0)} Md€`;
 
-  const recPer1000 = totalDep > 0 ? 1000 - Math.round((deficit / totalDep) * 1000) : 0;
-  const defPer1000 = 1000 - recPer1000;
+  const recPer1000 = totalDep > 0 ? Math.min(1000, 1000 - Math.round((deficit / totalDep) * 1000)) : 0;
+  const defPer1000 = Math.max(0, 1000 - recPer1000);
 
   document.getElementById('rule-1000-bar').innerHTML =
-    `Règle des 1 000 € : pour <strong>1 000 €</strong>&nbsp;dépensés, <strong>${recPer1000} €</strong>&nbsp;viennent des recettes et <strong>${defPer1000} €</strong>&nbsp;de l'emprunt (${pctCredit} %)`;
+    deficit > 0
+      ? `Règle des 1 000 € : pour <strong>1 000 €</strong>&nbsp;dépensés, <strong>${recPer1000} €</strong>&nbsp;viennent des recettes et <strong>${defPer1000} €</strong>&nbsp;de l'emprunt (${pctCredit} %)`
+      : `Équilibre : les recettes couvrent <strong>100 %</strong>&nbsp;des dépenses sur cet exercice.`;
 
   document.getElementById('hero-mobile-text').textContent =
-    `Déficit (${selectedYear}) : -${(deficit / 1e9).toFixed(0)} Md€`;
-  document.getElementById('hero-mobile-badge').textContent = `${pctCredit}% à crédit`;
+    `${SCOPES[currentScope].label} (${selectedYear}) : ${solde >= 0 ? '+' : '-'}${Math.abs(solde / 1e9).toFixed(0)} Md€`;
+  document.getElementById('hero-mobile-badge').textContent =
+    deficit > 0 ? `${pctCredit}% à crédit` : 'À l’équilibre';
 
-  const recYear = BUDGET_CONFIG.datasets.recettes.year;
   const subtitleEl = document.getElementById('hero-subtitle');
   if (subtitleEl) {
-    subtitleEl.innerHTML =
-      recYear && selectedYear !== recYear
-        ? `<span>Périmètre PDE (hors Sécu &amp; collectivités)</span><span>•</span><span style="color:#fbbf24;">Note : dépenses ${selectedYear} croisées avec recettes ${escapeHtml(BUDGET_CONFIG.datasets.recettes.shortLabel)}</span>`
-        : `<span>Périmètre des dépenses de l'État (hors Sécu &amp; collectivités)</span>`;
+    if (currentScope === 'etat') {
+      const recYear = BUDGET_CONFIG.datasets.recettes.year;
+      subtitleEl.innerHTML =
+        recYear && selectedYear !== recYear
+          ? `<span>Périmètre PDE (hors Sécu &amp; collectivités)</span><span>•</span><span style="color:#fbbf24;">Note : dépenses ${selectedYear} croisées avec recettes ${escapeHtml(BUDGET_CONFIG.datasets.recettes.shortLabel)}</span>`
+          : `<span>${escapeHtml(SCOPES.etat.subtitle)}</span>`;
+    } else {
+      subtitleEl.innerHTML = `<span>${escapeHtml(SCOPES[currentScope].subtitle)}</span>`;
+    }
   }
 }
 
@@ -215,7 +301,7 @@ function buildMissionsRowsHtml(sortedMissions) {
     : sortedMissions.slice(0, defaultLimit);
 
   if (!filtered.length) {
-    return `<div class="missions-empty">Aucune mission ne correspond à votre filtre.</div>`;
+    return `<div class="missions-empty">Aucun poste ne correspond à votre filtre.</div>`;
   }
 
   return filtered
@@ -246,8 +332,10 @@ function buildMissionsRowsHtml(sortedMissions) {
 function renderCockpit() {
   if (!missionsData || !recettesData) return;
 
+  renderYearSelector();
   renderHero();
 
+  const scopeMeta = SCOPES[currentScope];
   const totalDep = missionsData.totals[selectedYear] || 0;
   const totalRec = recettesData.total || 0;
   const deficit = Math.max(0, totalDep - totalRec);
@@ -269,6 +357,7 @@ function renderCockpit() {
     ? getFilteredMissions(sortedMissions).length
     : Math.min(defaultLimit, sortedMissions.length);
   const pillsMeta = getAmountPillsMeta(totalDep);
+  const itemUnitLabel = currentScope === 'etat' ? 'missions' : 'fonctions';
 
   budgetContainer.innerHTML = `
     <div class="polls-stack">
@@ -276,13 +365,13 @@ function renderCockpit() {
       <div class="glass-card poll-hero-card" id="card-recettes">
         <div class="poll-carousel-head">
           <div>
-            <span class="poll-tour-badge badge-recette">${ICON_RECETTE} Recettes • ${escapeHtml(BUDGET_CONFIG.datasets.recettes.shortLabel)}</span>
+            <span class="poll-tour-badge badge-recette">${ICON_RECETTE} ${escapeHtml(scopeMeta.recBadge)}</span>
             <h3 class="poll-tour-title">D'où vient l'argent ?</h3>
             <div class="poll-subtitle">
               ${
                 recettesData.remboursements > 0
                   ? `<span>Brutes : <strong>${(recettesData.totalBrut / 1e9).toFixed(1)} Md€</strong></span><span>•</span><span>Nettes (après remb.) : <strong>${(totalRec / 1e9).toFixed(1)} Md€</strong></span>`
-                  : `<span>Recettes nettes : <strong>${(totalRec / 1e9).toFixed(1)} Md€</strong></span>`
+                  : `<span>Recettes nettes : <strong>${(totalRec / 1e9).toFixed(1)} Md€</strong></span>${scopeMeta.recSubtitle ? `<span>•</span><span>${escapeHtml(scopeMeta.recSubtitle)}</span>` : ''}`
               }
             </div>
           </div>
@@ -327,17 +416,23 @@ function renderCockpit() {
               : ''
           }
 
-          <div class="budget-row deficit-row">
-            <div class="rank-num" style="background:rgba(239,68,68,0.2);color:#f87171;">!</div>
-            <div class="cand-info">
-              <span class="budget-name" style="color:#f87171;">Emprunt (Déficit à combler)</span>
-              <span class="budget-sub">Écart Dépenses − Recettes</span>
-            </div>
-            <div class="poll-track">
-              <div class="poll-fill" style="width:${(deficit / maxRecette) * 100}%; background:#ef4444;"></div>
-            </div>
-            <div class="poll-pct" style="color:#f87171;">${escapeHtml(formatMoney(deficit, totalDep))}</div>
-          </div>
+          ${
+            deficit > 0
+              ? `
+                <div class="budget-row deficit-row">
+                  <div class="rank-num" style="background:rgba(239,68,68,0.2);color:#f87171;">!</div>
+                  <div class="cand-info">
+                    <span class="budget-name" style="color:#f87171;">Emprunt (Déficit à combler)</span>
+                    <span class="budget-sub">Écart Dépenses − Recettes</span>
+                  </div>
+                  <div class="poll-track">
+                    <div class="poll-fill" style="width:${(deficit / maxRecette) * 100}%; background:#ef4444;"></div>
+                  </div>
+                  <div class="poll-pct" style="color:#f87171;">${escapeHtml(formatMoney(deficit, totalDep))}</div>
+                </div>
+              `
+              : ''
+          }
         </div>
       </div>
 
@@ -346,20 +441,20 @@ function renderCockpit() {
         <div class="glass-card poll-hero-card" id="card-depenses">
           <div class="poll-carousel-head" style="flex-direction:row; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
             <div>
-              <span class="poll-tour-badge badge-depense">${ICON_DEPENSE} Dépenses • ${selectedYear}</span>
-              <h3 class="poll-tour-title">Où va l'argent ?</h3>
+              <span class="poll-tour-badge badge-depense">${ICON_DEPENSE} ${escapeHtml(scopeMeta.depBadge)} • ${selectedYear}</span>
+              <h3 class="poll-tour-title">${escapeHtml(scopeMeta.depTitle)}</h3>
               <div class="poll-subtitle">
-                <span>Total PDE : <strong>${(totalDep / 1e9).toFixed(1)} Md€</strong></span>
+                <span>Total : <strong>${(totalDep / 1e9).toFixed(1)} Md€</strong></span>
                 <span>•</span>
                 <span id="missions-count-label">${
                   isScrollMode
-                    ? `${filteredCount} sur ${sortedMissions.length} missions`
-                    : `Top ${defaultLimit} sur ${sortedMissions.length} missions`
+                    ? `${filteredCount} sur ${sortedMissions.length} ${itemUnitLabel}`
+                    : `Top ${defaultLimit} sur ${sortedMissions.length} ${itemUnitLabel}`
                 }</span>
               </div>
             </div>
 
-            <button class="action-btn" id="toggle-explore-missions" title="Rechercher et filtrer les missions">
+            <button class="action-btn" id="toggle-explore-missions" title="Rechercher et filtrer">
               ${exploreMissions ? `✕ Réduire au Top ${defaultLimit}` : `🔍 Explorer (${sortedMissions.length})`}
             </button>
           </div>
@@ -370,7 +465,7 @@ function renderCockpit() {
                 <div class="missions-filter-bar">
                   <div class="missions-search-wrap">
                     <span class="missions-search-ico">🔍</span>
-                    <input type="text" id="mission-search-input" placeholder="Filtrer une mission (ex: Défense, Justice, Écologie...)" value="${escapeHtml(missionQuery)}" autocomplete="off" />
+                    <input type="text" id="mission-search-input" placeholder="Filtrer (ex: Santé, Défense, Retraites...)" value="${escapeHtml(missionQuery)}" autocomplete="off" />
                     ${missionQuery ? `<button type="button" class="missions-search-clear" id="mission-search-clear" title="Effacer">✕</button>` : ''}
                   </div>
                   <div class="amount-pills">
@@ -416,7 +511,8 @@ function updateMissionsListOnly() {
   listEl.innerHTML = buildMissionsRowsHtml(sortedMissions);
 
   if (countEl) {
-    countEl.textContent = `${filtered.length} sur ${sortedMissions.length} missions`;
+    const unit = currentScope === 'etat' ? 'missions' : 'fonctions';
+    countEl.textContent = `${filtered.length} sur ${sortedMissions.length} ${unit}`;
   }
 
   bindRowClicks(listEl);
@@ -515,9 +611,9 @@ async function buildFocusHtml(item) {
     if (!fam) return '';
     return `
       <div>
-        <span class="focus-kicker-pill badge-recette">${ICON_RECETTE} Focus Recette • Détail fiscal</span>
+        <span class="focus-kicker-pill badge-recette">${ICON_RECETTE} Focus Recette • Détail</span>
         <h3 class="focus-name">${escapeHtml(fam.name)}</h3>
-        <div class="focus-hint">Total estimé : <strong>${(fam.amount / 1e9).toFixed(2)} Md€</strong> (${fam.details.length} lignes)</div>
+        <div class="focus-hint">Total : <strong>${(fam.amount / 1e9).toFixed(2)} Md€</strong> (${fam.details.length} ligne(s))</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:0.35rem;">
         ${fam.details
@@ -538,6 +634,65 @@ async function buildFocusHtml(item) {
   }
 
   const missionObj = missionsData.missions.find((m) => m.name === item.name);
+
+  // Cas 1 : Onglets Eurostat (Sécu, Collectivités, Total France)
+  if (currentScope !== 'etat') {
+    const estatData = eurostatCache[SCOPES[currentScope].sector];
+    const years = estatData?.availableYears || [selectedYear];
+    const firstY = years[0];
+    const lastY = selectedYear;
+    const valFirst = getMissionAmount(missionObj, firstY);
+    const valLast = getMissionAmount(missionObj, lastY);
+    const evo = valFirst > 0 ? (((valLast - valFirst) / valFirst) * 100).toFixed(1) : '0.0';
+    const evoSign = Number(evo) >= 0 ? '+' : '';
+    const subs = missionObj?.subFunctions || [];
+
+    return `
+      <div>
+        <span class="focus-kicker-pill badge-depense">${ICON_DEPENSE} Focus Fonction • Comptes nationaux (COFOG)</span>
+        <h3 class="focus-name">${escapeHtml(item.name)}</h3>
+        <div class="focus-hint">Évolution ${firstY} → ${lastY} : <strong>${evoSign}${evo}%</strong></div>
+      </div>
+
+      <div class="focus-stats-grid">
+        <div class="focus-stat-box">
+          <span class="focus-stat-label">Dépenses (${selectedYear})</span>
+          <span class="focus-stat-score">${escapeHtml(formatMoney(valLast, totalDep))}</span>
+          <span class="focus-stat-meta">${subs.length} sous-fonction(s)</span>
+        </div>
+        <div class="focus-stat-box">
+          <span class="focus-stat-label">Poids dans le périmètre</span>
+          <span class="focus-stat-score">${totalDep > 0 ? ((valLast / totalDep) * 100).toFixed(1) : '0.0'}%</span>
+          <span class="focus-stat-meta">Source : INSEE / Eurostat</span>
+        </div>
+      </div>
+
+      ${
+        subs.length > 0
+          ? `
+            <div style="display:flex;flex-direction:column;gap:0.35rem;">
+              <div class="focus-stat-label">Principales sous-fonctions</div>
+              ${subs
+                .slice(0, 4)
+                .map(
+                  (s) => `
+                    <div class="focus-stat-box" style="padding:0.45rem 0.8rem;flex-direction:row;justify-content:space-between;align-items:center;">
+                      <span style="font-size:0.78rem;font-weight:600;">${escapeHtml(s.name)}</span>
+                      <span style="font-family:var(--font-mono);font-size:0.84rem;font-weight:700;white-space:nowrap;margin-left:0.5rem;">
+                        ${escapeHtml(formatMoney(getMissionAmount(s), totalDep))}
+                      </span>
+                    </div>
+                  `
+                )
+                .join('')}
+            </div>
+          `
+          : ''
+      }
+    `;
+  }
+
+  // Cas 2 : Onglet État (Bercy)
   const firstYear = BUDGET_CONFIG.years[0].year;
   const lastYear = BUDGET_CONFIG.years[BUDGET_CONFIG.years.length - 1].year;
   const valFirst = getMissionAmount(missionObj, firstYear);
@@ -567,9 +722,10 @@ async function buildFocusHtml(item) {
             .slice(0, 4)
             .map((g) => {
               const cls = getGreenBadgeClass(g.cotation);
-              const valStr = g.amount >= 1e9
-                ? `${(g.amount / 1e9).toFixed(1)} Md€`
-                : `${Math.round(g.amount / 1e6)} M€`;
+              const valStr =
+                g.amount >= 1e9
+                  ? `${(g.amount / 1e9).toFixed(1)} Md€`
+                  : `${Math.round(g.amount / 1e6)} M€`;
               return `<span class="green-pill ${cls}">${escapeHtml(g.cotation)} <strong>${valStr}</strong></span>`;
             })
             .join('')}
@@ -626,27 +782,28 @@ async function openDrawer(tab, param = null) {
     drawerTitle.textContent = 'Lexique budgétaire';
     drawerBody.innerHTML = `
       <div class="glass-card" style="padding:1.3rem;">
-        <h3 style="font-family:var(--font-serif);margin-bottom:0.4rem;">État vs Sécurité sociale vs Collectivités</h3>
+        <h3 style="font-family:var(--font-serif);margin-bottom:0.4rem;">Les 3 caisses publiques &amp; la consolidation</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.55;">
-          Le budget affiché ici est celui de <strong>l'État seul</strong> (~480 Md€ en périmètre PDE). La dépense publique totale en France (~1 650 Md€) inclut aussi la Sécurité sociale (retraites privées, santé) et les collectivités locales.
+          La dépense publique française se répartit entre <strong>l'État</strong>, la <strong>Sécurité sociale</strong> (retraites, santé, famille) et les <strong>collectivités locales</strong>.
+          Attention : <em>Total France</em> n'est pas la simple addition des trois, car l'État reverse des dizaines de milliards d'euros aux collectivités (dotations) et à la Sécu (TVA/CSG affectées). Les comptes consolidés suppriment ces doubles comptes.
         </p>
       </div>
       <div class="glass-card" style="padding:1.3rem;">
-        <h3 style="font-family:var(--font-serif);margin-bottom:0.4rem;">Crédits de Paiement (CP)</h3>
+        <h3 style="font-family:var(--font-serif);margin-bottom:0.4rem;">Budget voté (Bercy) vs Comptes exécutés (INSEE)</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.55;">
-          C'est l'argent réellement décaissé au cours de l'année pour payer les salaires, aides et factures.
+          L'onglet <strong>État</strong> affiche les lois de finances (prévisions/crédits votés en périmètre PDE). Les onglets <strong>Total France</strong>, <strong>Sécurité sociale</strong> et <strong>Collectivités</strong> affichent les comptes réellement exécutés publiés par l'INSEE via Eurostat.
         </p>
       </div>
       <div class="glass-card" style="padding:1.3rem;">
-        <h3 style="font-family:var(--font-serif);margin-bottom:0.4rem;">Remboursements &amp; crédits d'impôt</h3>
+        <h3 style="font-family:var(--font-serif);margin-bottom:0.4rem;">Remboursements &amp; crédits d'impôt (État)</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.55;">
-          Les impôts bruts encaissés par l'État (~524 Md€) incluent des sommes ensuite restituées aux ménages et entreprises (crédits d'impôt, remboursements de TVA). Leur déduction donne les <strong>recettes nettes</strong> réelles.
+          Les impôts bruts encaissés par l'État incluent des sommes ensuite restituées aux ménages et entreprises (crédits d'impôt, remboursements de TVA). Leur déduction donne les <strong>recettes nettes</strong> réelles.
         </p>
       </div>
       <div class="glass-card" style="padding:1.3rem;">
-        <h3 style="font-family:var(--font-serif);margin-bottom:0.4rem;">PSRCT &amp; PSRUE</h3>
+        <h3 style="font-family:var(--font-serif);margin-bottom:0.4rem;">Crédits de Paiement (CP) &amp; Nomenclature COFOG</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.55;">
-          <strong>Prélèvements sur recettes :</strong> sommes prélevées directement pour financer les collectivités territoriales (PSRCT) et le budget de l'Union européenne (PSRUE).
+          Les <strong>CP</strong> représentent l'argent réellement décaissé dans l'année par l'État. La norme internationale <strong>COFOG</strong> classe les dépenses publiques par grande fonction (Santé, Protection sociale, Enseignement, Défense...) afin de comparer les différentes administrations.
         </p>
       </div>
     `;
@@ -662,39 +819,83 @@ async function openDrawer(tab, param = null) {
         : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
     };
 
-    const { depenses, recettes, remboursements } = BUDGET_CONFIG.datasets;
+    const showBercy = currentScope === 'etat' || currentScope === 'total';
+    const showEurostat = currentScope !== 'etat';
 
-    const apiBlocks = [
-      {
-        label: `1. Dépenses & Budget Vert (${depenses.label} — ${depenses.scope})`,
-        datasetUrl: `${BUDGET_CONFIG.odsPortalBase}/${depenses.id}/`,
-        apiUrl: missionsData?.apiUrl || '',
-        modified: formatApiDate(missionsData?.modified),
-      },
-      {
-        label: `2. Recettes du Budget général (${recettes.label})`,
-        datasetUrl: `${BUDGET_CONFIG.odsPortalBase}/${recettes.id}/`,
-        apiUrl: recettesData?.apiUrl || '',
-        modified: formatApiDate(recettesData?.modified),
-      },
-    ];
+    // Si on est sur Total France et que l'onglet État n'a pas encore été ouvert, on récupère ses métadonnées/URLs
+    if (showBercy && !etatCache) {
+      drawerBody.innerHTML = `<div class="skeleton" style="height:220px"></div>`;
+      try {
+        const [m, r] = await Promise.all([fetchMissionsSummary(), fetchRecettesSummary()]);
+        etatCache = { missionsData: m, recettesData: r };
+      } catch {
+        // Fallback silencieux si hors-ligne
+      }
+    }
+
+    const { depenses, recettes, remboursements } = BUDGET_CONFIG.datasets;
+    const estatData = showEurostat ? eurostatCache[SCOPES[currentScope].sector] : null;
+
+    const apiBlocks = [];
+
+    if (showEurostat) {
+      apiBlocks.push(
+        {
+          section: currentScope === 'total' ? 'Eurostat / INSEE — Comptes consolidés (Total France, Sécu, Collectivités)' : null,
+          label: `Dépenses par fonction COFOG — ${SCOPES[currentScope].label}`,
+          datasetUrl: 'https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/',
+          apiUrl: estatData?.apiUrls?.cofog || '',
+          modified: formatApiDate(estatData?.modified),
+          portalLabel: 'Voir sur Eurostat',
+        },
+        {
+          section: null,
+          label: `Recettes & Grands équilibres — ${SCOPES[currentScope].label}`,
+          datasetUrl: 'https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/',
+          apiUrl: estatData?.apiUrls?.main || '',
+          modified: formatApiDate(estatData?.modified),
+          portalLabel: 'Voir sur Eurostat',
+        }
+      );
+    }
+
+    if (showBercy) {
+      apiBlocks.push(
+        {
+          section: currentScope === 'total' ? 'Bercy (data.economie.gouv.fr) — Budget détaillé de l’État' : null,
+          label: `Dépenses & Budget Vert (${depenses.label} — ${depenses.scope})`,
+          datasetUrl: `${BUDGET_CONFIG.odsPortalBase}/${depenses.id}/`,
+          apiUrl: etatCache?.missionsData?.apiUrl || '',
+          modified: formatApiDate(etatCache?.missionsData?.modified),
+          portalLabel: 'Voir sur data.economie.gouv.fr',
+        },
+        {
+          section: null,
+          label: `Recettes du Budget général (${recettes.label})`,
+          datasetUrl: `${BUDGET_CONFIG.odsPortalBase}/${recettes.id}/`,
+          apiUrl: etatCache?.recettesData?.apiUrl || '',
+          modified: formatApiDate(etatCache?.recettesData?.modified),
+          portalLabel: 'Voir sur data.economie.gouv.fr',
+        }
+      );
+    }
 
     drawerBody.innerHTML = `
       <div class="glass-card" style="padding:1.3rem;display:flex;flex-direction:column;gap:0.6rem;">
         <h3 style="font-family:var(--font-serif);font-size:1.15rem;">Architecture 100 % statique, sans serveur</h3>
         <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.55;">
-          Ce site n'utilise ni serveur backend ni base de données. Votre navigateur interroge directement l'API publique <strong>Explore v2.1</strong> de Bercy (<code>data.economie.gouv.fr</code>), agrège les données à chaud puis les met en cache <strong>24h</strong> dans votre <code>localStorage</code>.
-          Au clic sur une mission, une requête ciblée est déclenchée directement depuis votre navigateur pour charger ses programmes et sa cotation écologique.
+          Ce site n'utilise ni serveur backend ni base de données. Votre navigateur interroge directement les API publiques de <strong>Bercy</strong> (<code>data.economie.gouv.fr</code>) pour le budget de l'État et d'<strong>Eurostat / INSEE</strong> (<code>ec.europa.eu/eurostat</code>) pour la Sécurité sociale, les collectivités locales et les comptes consolidés, puis met les résultats en cache <strong>24h</strong> dans votre <code>localStorage</code>.
         </p>
       </div>
 
       ${apiBlocks
         .map(
           (b, i) => `
+            ${b.section ? `<div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-top:0.4rem;">${escapeHtml(b.section)}</div>` : ''}
             <div class="glass-card" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.75rem;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
                 <strong style="font-size:0.92rem;">${escapeHtml(b.label)}</strong>
-                <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);">MàJ Bercy : ${escapeHtml(b.modified)}</span>
+                <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);">MàJ : ${escapeHtml(b.modified)}</span>
               </div>
 
               <a href="${escapeHtml(b.apiUrl || '#')}" target="_blank" rel="noopener"
@@ -705,7 +906,7 @@ async function openDrawer(tab, param = null) {
               <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                 <button type="button" class="action-btn" data-copy-api="${i}">📋 Copier l'URL API</button>
                 <a href="${escapeHtml(b.datasetUrl)}" target="_blank" rel="noopener" class="action-btn" style="text-decoration:none;">
-                  🏛️ Voir sur data.economie.gouv.fr ↗
+                  🏛️ ${escapeHtml(b.portalLabel)} ↗
                 </a>
               </div>
             </div>
@@ -713,17 +914,23 @@ async function openDrawer(tab, param = null) {
         )
         .join('')}
 
-      <div class="glass-card" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.55rem;">
-        <strong style="font-size:0.92rem;">3. Remboursements &amp; dégrèvements (passage Brut → Net)</strong>
-        <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.5;">
-          Soustraits des recettes brutes via le jeu de données officiel <em>${escapeHtml(remboursements.label)}</em>.
-        </p>
-        <div>
-          <a href="${escapeHtml(`${BUDGET_CONFIG.odsPortalBase}/${remboursements.id}/`)}" target="_blank" rel="noopener" class="action-btn" style="text-decoration:none;">
-            🏛️ Voir sur data.economie.gouv.fr ↗
-          </a>
-        </div>
-      </div>
+      ${
+        showBercy
+          ? `
+            <div class="glass-card" style="padding:1.25rem;display:flex;flex-direction:column;gap:0.55rem;">
+              <strong style="font-size:0.92rem;">Remboursements &amp; dégrèvements (passage Brut → Net État)</strong>
+              <p style="color:var(--text-muted);font-size:0.84rem;line-height:1.5;">
+                Soustraits des recettes brutes de l'État via le jeu de données officiel <em>${escapeHtml(remboursements.label)}</em>.
+              </p>
+              <div>
+                <a href="${escapeHtml(`${BUDGET_CONFIG.odsPortalBase}/${remboursements.id}/`)}" target="_blank" rel="noopener" class="action-btn" style="text-decoration:none;">
+                  🏛️ Voir sur data.economie.gouv.fr ↗
+                </a>
+              </div>
+            </div>
+          `
+          : ''
+      }
     `;
 
     drawerBody.querySelectorAll('[data-copy-api]').forEach((btn) => {
@@ -752,7 +959,7 @@ async function openDrawer(tab, param = null) {
       <div class="glass-card" style="padding:1.4rem; display:flex; flex-direction:column; gap:0.75rem;">
         <h3 style="font-family:var(--font-serif); font-size:1.25rem;">Projet citoyen & Open Source</h3>
         <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.55;">
-          <strong>Bercy Pour Tous</strong> est un observatoire indépendant, gratuit et sans publicité, développé sans affiliation politique ni institutionnelle.
+          <strong>Bercy Pour Tous</strong> est un observatoire indépendant, gratuit et sans publicité pour rendre lisibles les finances publiques françaises (Total consolidé, État, Sécurité sociale et Collectivités locales).
           Son code source est librement accessible et réutilisable sous <strong>licence MIT</strong>.
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:0.25rem;">
@@ -768,12 +975,11 @@ async function openDrawer(tab, param = null) {
       <div class="glass-card" style="padding:1.4rem; display:flex; flex-direction:column; gap:0.65rem;">
         <h3 style="font-family:var(--font-serif); font-size:1.25rem;">Sources des données (Open Data)</h3>
         <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.55;">
-          <strong>Note méthodologique</strong> : le détail granulaire des recettes étant publié jusqu'au ${escapeHtml(recettes.shortLabel)} sur data.economie.gouv.fr, le solde affiché pour ${latestYear} croise les dépenses PLF ${latestYear} avec la structure de recettes ${escapeHtml(recettes.shortLabel)}.
+          <strong>Note méthodologique</strong> : l'onglet <em>État</em> utilise les données budgétaires de Bercy (LFI/PLF). Les onglets <em>Sécurité sociale</em>, <em>Collectivités locales</em> et <em>Total France</em> utilisent les comptes nationaux exécutés transmis par l'INSEE à Eurostat (consolidés sans doubles comptes).
         </p>
         <ul style="color:var(--text-muted); font-size:0.88rem; line-height:1.65; padding-left:1.15rem;">
-          <li><strong>Dépenses &amp; Budget Vert :</strong> Jeu de données <em>${escapeHtml(depenses.label)}</em> sur <a href="${escapeHtml(`${BUDGET_CONFIG.odsPortalBase}/${depenses.id}/`)}" target="_blank" rel="noopener" style="color:#60a5fa;">data.economie.gouv.fr</a> (API Explore v2.1).</li>
-          <li><strong>Recettes du Budget général :</strong> Jeu de données <em>${escapeHtml(recettes.label)}</em> sur <a href="${escapeHtml(`${BUDGET_CONFIG.odsPortalBase}/${recettes.id}/`)}" target="_blank" rel="noopener" style="color:#60a5fa;">data.economie.gouv.fr</a>.</li>
-          <li><strong>Remboursements &amp; dégrèvements :</strong> Jeu de données <em>${escapeHtml(remboursements.label)}</em> sur <a href="${escapeHtml(`${BUDGET_CONFIG.odsPortalBase}/${remboursements.id}/`)}" target="_blank" rel="noopener" style="color:#60a5fa;">data.economie.gouv.fr</a>.</li>
+          <li><strong>État (Bercy) :</strong> <em>${escapeHtml(depenses.label)}</em>, <em>${escapeHtml(recettes.label)}</em> et <em>${escapeHtml(remboursements.label)}</em> sur <a href="https://data.economie.gouv.fr/" target="_blank" rel="noopener" style="color:#60a5fa;">data.economie.gouv.fr</a> (croisement ${latestYear}/${escapeHtml(recettes.shortLabel)} sur l'onglet ${latestYear}).</li>
+          <li><strong>Sécu, Collectivités &amp; Total France :</strong> Jeux de données <code>gov_10a_main</code> et <code>gov_10a_exp</code> (INSEE) via l'API publique d'<a href="https://ec.europa.eu/eurostat/" target="_blank" rel="noopener" style="color:#60a5fa;">Eurostat</a>.</li>
         </ul>
       </div>
 
@@ -786,7 +992,7 @@ async function openDrawer(tab, param = null) {
       </div>
     `;
   } else if ((tab === 'mission' || tab === 'recette') && param) {
-    drawerKicker.textContent = tab === 'mission' ? 'Focus Mission' : 'Focus Recette';
+    drawerKicker.textContent = tab === 'mission' ? (currentScope === 'etat' ? 'Focus Mission' : 'Focus Fonction') : 'Focus Recette';
     drawerTitle.textContent = tab === 'mission' ? displayMissionName(param) : param;
     drawerBody.innerHTML = `<div class="skeleton" style="height:200px"></div>`;
     drawerBody.innerHTML = await buildFocusHtml({ type: tab, name: param });
@@ -806,7 +1012,7 @@ function closeDrawer() {
 }
 
 /* ==========================================
-   PARTAGE INTELLIGENT (MOBILE NATIF / DESKTOP MENU)
+   PARTAGE INTELLIGENT
    ========================================== */
 const SHARE_URL = 'https://gvincenzi.github.io/bercy-pour-tous/';
 const shareTriggerBtn = document.getElementById('share-trigger-btn');
@@ -820,8 +1026,8 @@ function getSharePayload() {
     : '480 Md€';
 
   return {
-    title: 'Bercy Pour Tous — Observatoire du budget de l’État',
-    text: `Où va l'argent public ? Explorez en direct les ${totalDep} de dépenses de l'État et les recettes fiscales sur Bercy Pour Tous`,
+    title: 'Bercy Pour Tous — Observatoire du budget public',
+    text: `Où va l'argent public ? Explorez en direct les ${totalDep} (${SCOPES[currentScope].label}) et les recettes publiques sur Bercy Pour Tous`,
     url: SHARE_URL,
   };
 }
@@ -841,7 +1047,7 @@ if (shareTriggerBtn && sharePopover) {
       try {
         await navigator.share(payload);
       } catch {
-        // Annulé par l'utilisateur
+        // Annulé
       }
       return;
     }
@@ -880,7 +1086,7 @@ if (shareTriggerBtn && sharePopover) {
 }
 
 /* ==========================================
-   INITIALISATION
+   CHARGEMENT DES DONNÉES & INITIALISATION
    ========================================== */
 document.querySelectorAll('[data-unit]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -903,15 +1109,32 @@ document.addEventListener('keydown', (e) => {
 
 document.getElementById('refresh-btn').addEventListener('click', () => {
   storage.clearCache();
-  loadAllData();
+  etatCache = null;
+  eurostatCache = {};
+  loadCurrentScope();
 });
 
-async function loadAllData() {
+async function loadCurrentScope() {
+  budgetContainer.innerHTML = `<div class="skeleton" style="height:440px"></div>`;
   try {
-    [missionsData, recettesData] = await Promise.all([
-      fetchMissionsSummary(),
-      fetchRecettesSummary(),
-    ]);
+    if (currentScope === 'etat') {
+      if (!etatCache) {
+        const [m, r] = await Promise.all([fetchMissionsSummary(), fetchRecettesSummary()]);
+        etatCache = { missionsData: m, recettesData: r };
+      }
+      missionsData = etatCache.missionsData;
+      recettesData = etatCache.recettesData;
+      selectedYear = defaultYearObj.year;
+    } else {
+      const sector = SCOPES[currentScope].sector;
+      if (!eurostatCache[sector]) {
+        eurostatCache[sector] = await fetchSectorSummary(sector);
+      }
+      const data = eurostatCache[sector];
+      missionsData = data.missionsData;
+      recettesData = data.recettesData;
+      selectedYear = data.year;
+    }
     renderCockpit();
   } catch (err) {
     budgetContainer.innerHTML = `<div class="glass-card" style="padding:2rem;color:var(--rouge)">Erreur Open Data : ${escapeHtml(err.message)}</div>`;
@@ -919,5 +1142,5 @@ async function loadAllData() {
 }
 
 initTheme();
-initYearSelector();
-loadAllData();
+initScopeSelector();
+loadCurrentScope();
